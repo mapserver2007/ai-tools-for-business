@@ -1,0 +1,1439 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title" content="価格.comのAI駆動による全面刷新の現在地と振り返り">
+<meta name="source_url" content="https://speakerdeck.com/tkyowa/kakaku-com-ai-driven-system-renewal-202611">
+<meta name="author" content="tkyowa">
+<meta name="published_at" content="2026-11-27">
+<meta name="retrieved_at" content="2026-11-28T22:10:40+09:00">
+<meta name="site" content="speakerdeck.com">
+<meta name="content_type" content="slides">
+<title>価格.comのAI駆動による全面刷新の現在地と振り返り</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #172033;
+  --muted: #64748b;
+  --line: #dbe4ef;
+  --accent: #2563eb;
+  --accent-dark: #1d4ed8;
+  --accent-soft: #eff6ff;
+  font-family: -apple-system, BlinkMacSystemFont, "Avenir Next",
+    "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+  font-size: 16px;
+  line-height: 1.85;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% 0%, #dbeafe 0, transparent 32rem),
+    radial-gradient(circle at 100% 12%, #e0e7ff 0, transparent 28rem),
+    #f4f7fb;
+  color: var(--ink);
+}
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(120deg, transparent 0 48%, rgba(255, 255, 255, 0.4));
+}
+.article {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  max-width: 920px;
+  margin: clamp(1rem, 5vw, 4rem) auto;
+  padding: clamp(2rem, 6vw, 5rem) clamp(1.25rem, 7vw, 5.5rem);
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(203, 213, 225, 0.8);
+  border-radius: 24px;
+  min-height: 100vh;
+  box-shadow:
+    0 24px 70px rgba(30, 64, 175, 0.1),
+    0 4px 16px rgba(15, 23, 42, 0.04);
+}
+.article::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 5px;
+  content: "";
+  background: linear-gradient(90deg, #2563eb, #7c3aed, #db2777);
+}
+.metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0 0 2.5rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.metadata-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.72rem;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.metadata-label {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+a {
+  color: var(--accent-dark);
+  text-underline-offset: 0.18em;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+a:hover {
+  color: #7c3aed;
+}
+h1, h2, h3, h4, h5, h6 {
+  color: var(--ink);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+h1 {
+  max-width: 18ch;
+  margin: 0 0 2.5rem;
+  font-size: clamp(2.15rem, 5vw, 3.65rem);
+  letter-spacing: -0.045em;
+}
+h2 {
+  position: relative;
+  margin: 3.8rem 0 1.25rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  letter-spacing: -0.025em;
+}
+h2::after {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 4.2rem;
+  height: 3px;
+  content: "";
+  background: linear-gradient(90deg, var(--accent), #7c3aed);
+  border-radius: 999px;
+}
+h3 {
+  margin: 2.6rem 0 0.8rem;
+  color: var(--accent-dark);
+  font-size: 1.3rem;
+}
+h4, h5, h6 {
+  margin-top: 2rem;
+}
+p {
+  margin: 1.15rem 0;
+}
+ul, ol {
+  padding-left: 1.5rem;
+}
+li {
+  margin: 0.35rem 0;
+}
+li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+strong {
+  color: #111827;
+}
+blockquote {
+  margin: 1.6rem 0;
+  padding: 0.8rem 1.25rem;
+  color: #475569;
+  background: linear-gradient(90deg, var(--accent-soft), #fff);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+}
+blockquote p:first-child {
+  margin-top: 0;
+}
+blockquote p:last-child {
+  margin-bottom: 0;
+}
+hr {
+  margin: 3rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+img {
+  display: block;
+  max-width: 100%;
+  margin: 1.75rem auto;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+pre {
+  overflow-x: auto;
+  margin: 1.6rem 0;
+  padding: 1.15rem 1.25rem;
+  color: #e2e8f0;
+  background: #111827;
+  border: 1px solid #253047;
+  border-radius: 14px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+:not(pre) > code {
+  padding: 0.15rem 0.4rem;
+  color: #9f1239;
+  background: #fff1f2;
+  border-radius: 5px;
+}
+table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1.6rem 0;
+  border-collapse: collapse;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+th, td {
+  min-width: 7rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+th {
+  color: #1e3a8a;
+  background: #eff6ff;
+  font-weight: 700;
+}
+tr:nth-child(even) td {
+  background: #f8fafc;
+}
+@media (max-width: 600px) {
+  .article {
+    margin: 0;
+    padding: 2rem 1rem 4rem;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  h1 {
+    max-width: none;
+    font-size: clamp(2rem, 10vw, 2.75rem);
+  }
+  .metadata {
+    margin-bottom: 2rem;
+  }
+}
+@media print {
+  body {
+    background: #fff;
+  }
+  .article {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .article::before {
+    display: none;
+  }
+  a {
+    color: inherit;
+  }
+}
+</style>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0f1419;
+  --surface: #1a2332;
+  --surface-raised: #202c3f;
+  --surface-soft: rgba(26, 35, 50, 0.72);
+  --border: #2d3a4f;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --accent: #58a6ff;
+  --accent-strong: #79c0ff;
+  --green: #3fb950;
+  --purple: #bc8cff;
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+body {
+  min-width: 320px;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 2rem 1.5rem 5rem;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 8% 0%, rgba(31, 111, 235, 0.18), transparent 32rem),
+    radial-gradient(circle at 100% 12%, rgba(137, 87, 229, 0.14), transparent 28rem),
+    var(--bg);
+}
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(to bottom, black, transparent 75%);
+}
+.reading-progress {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 20;
+  height: 3px;
+  background: rgba(45, 58, 79, 0.7);
+}
+.reading-progress > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--purple), #f778ba);
+  box-shadow: 0 0 14px rgba(88, 166, 255, 0.8);
+  transition: width 80ms linear;
+}
+.article {
+  position: relative;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background: rgba(15, 20, 25, 0.76);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.28),
+    0 0 0 1px rgba(88, 166, 255, 0.035) inset;
+  backdrop-filter: blur(16px);
+}
+.article::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  content: "";
+  background: linear-gradient(90deg, var(--accent), var(--purple), #f778ba);
+  border-radius: 16px 16px 0 0;
+}
+.article-header {
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.eyebrow-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(63, 185, 80, 0.75);
+}
+.eyebrow-separator {
+  color: var(--border);
+}
+.metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.metadata-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  background: rgba(32, 44, 63, 0.68);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.metadata-label {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+.source-link {
+  color: var(--text);
+  text-decoration: none;
+}
+.source-link:hover {
+  border-color: var(--accent);
+  background: rgba(88, 166, 255, 0.12);
+}
+a {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  text-underline-offset: 0.18em;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+a:hover {
+  color: var(--accent-strong);
+  text-decoration: underline;
+}
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+h1 {
+  max-width: 24ch;
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  background: linear-gradient(120deg, #fff 12%, #b9d8ff 58%, #bc8cff);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+h2 {
+  position: relative;
+  margin: 3.2rem 0 1.1rem;
+  padding: 0.75rem 0 0.65rem;
+  border-bottom: 1px solid var(--border);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  letter-spacing: -0.025em;
+}
+h2::after {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 3.8rem;
+  height: 2px;
+  content: "";
+  background: var(--accent);
+  box-shadow: 0 0 12px rgba(88, 166, 255, 0.7);
+}
+h3 {
+  margin: 2.25rem 0 0.7rem;
+  color: var(--accent-strong);
+  font-size: 1.2rem;
+}
+h4, h5, h6 {
+  margin-top: 1.75rem;
+}
+p {
+  margin: 0.9rem 0;
+}
+ul, ol {
+  margin: 0.75rem 0;
+  padding-left: 1.5rem;
+}
+li {
+  margin: 0.3rem 0;
+}
+li::marker {
+  color: var(--accent);
+}
+strong {
+  color: #fff;
+}
+blockquote {
+  margin: 1.4rem 0;
+  padding: 0.85rem 1.15rem;
+  color: #c9d1d9;
+  background: linear-gradient(100deg, rgba(88, 166, 255, 0.1), rgba(26, 35, 50, 0.55));
+  border: 1px solid rgba(88, 166, 255, 0.18);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+}
+blockquote p:first-child {
+  margin-top: 0;
+}
+blockquote p:last-child {
+  margin-bottom: 0;
+}
+hr {
+  margin: 2.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+}
+pre {
+  position: relative;
+  overflow-x: auto;
+  margin: 1.35rem 0;
+  padding: 1rem 1.15rem;
+  color: #dbeafe;
+  background: #0d1117;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+pre code {
+  color: inherit;
+  background: transparent;
+}
+code {
+  font-family: "SF Mono", "Fira Code", ui-monospace, monospace;
+  font-size: 0.86em;
+}
+:not(pre) > code {
+  padding: 0.12em 0.38em;
+  color: #ffabbc;
+  background: rgba(248, 81, 73, 0.11);
+  border-radius: 4px;
+}
+.copy-button {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  padding: 0.25rem 0.55rem;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.72rem;
+  background: rgba(32, 44, 63, 0.9);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.copy-button:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1.35rem 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  border-spacing: 0;
+}
+th, td {
+  min-width: 7rem;
+  padding: 0.6rem 0.75rem;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  color: var(--accent);
+  background: var(--surface);
+  font-weight: 700;
+}
+tr:nth-child(even) td {
+  background: rgba(26, 35, 50, 0.42);
+}
+tr:last-child td {
+  border-bottom: 0;
+}
+th:last-child, td:last-child {
+  border-right: 0;
+}
+.toc {
+  margin: 1.75rem 0 2.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.toc-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border);
+}
+.toc-title {
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.toc-count {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.toc ol {
+  margin: 0.7rem 0 0;
+  padding-left: 1.25rem;
+}
+.toc ol ol {
+  margin: 0.2rem 0;
+}
+.toc li {
+  margin: 0.18rem 0;
+  font-size: 0.86rem;
+}
+.toc li::marker {
+  color: var(--muted);
+}
+.toc a {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--muted);
+  transition: color 160ms ease, transform 160ms ease;
+}
+.toc a:hover, .toc a.is-active {
+  color: var(--accent-strong);
+  text-decoration: none;
+  transform: translateX(2px);
+}
+.article-body {
+  max-width: 78ch;
+  margin: 0 auto;
+}
+.article-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 3rem;
+  padding-top: 1rem;
+  color: var(--muted);
+  font-size: 0.74rem;
+  border-top: 1px solid var(--border);
+}
+.article-footer a {
+  color: var(--muted);
+}
+@media (max-width: 720px) {
+  body {
+    padding: 0 0 3rem;
+  }
+  .article {
+    min-height: 100vh;
+    padding: 1.5rem 1rem 3rem;
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+  .article::before {
+    border-radius: 0;
+  }
+  h1 {
+    max-width: none;
+    font-size: clamp(1.9rem, 9vw, 2.6rem);
+  }
+  .article-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media print {
+  :root {
+    color-scheme: light;
+  }
+  body {
+    padding: 0;
+    color: #111;
+    background: #fff;
+  }
+  .reading-progress, .toc, .copy-button {
+    display: none;
+  }
+  .article {
+    max-width: none;
+    padding: 0;
+    background: #fff;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .article::before {
+    display: none;
+  }
+  h1, h2, h3, h4, h5, h6, strong {
+    color: #111;
+    -webkit-text-fill-color: initial;
+  }
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+  pre {
+    color: #111;
+    background: #f4f4f4;
+    box-shadow: none;
+  }
+}
+</style>
+</head>
+<body>
+<div class="reading-progress" aria-hidden="true"><span></span></div>
+<main id="article-top" class="article">
+  <header class="article-header">
+    <div class="eyebrow">
+      <span class="eyebrow-dot"></span>
+      <span>SLIDES</span>
+      <span class="eyebrow-separator">/</span>
+      <span>speakerdeck.com</span>
+    </div>
+    <div class="metadata" aria-label="記事メタデータ"><span class="metadata-item"><span class="metadata-label">著者</span>tkyowa</span><span class="metadata-item"><span class="metadata-label">公開日</span>2026-11-27</span><a class="metadata-item source-link" href="https://speakerdeck.com/tkyowa/kakaku-com-ai-driven-system-renewal-202611"><span class="metadata-label">原文</span>読む</a><span class="metadata-item"><span class="metadata-label">サイト</span>speakerdeck.com</span><span class="metadata-item"><span class="metadata-label">形式</span>SLIDES</span></div>
+    <h1 id="comai">価格.comのAI駆動による全面刷新の現在地と振り返り</h1>
+  </header>
+<nav class="toc" aria-label="目次">
+  <div class="toc-heading">
+    <span class="toc-title">目次</span>
+    <span class="toc-count">80 セクション</span>
+  </div>
+  <ol><li><a href="#1-41">スライド 1 / 41</a></li><li><a href="#2-41">スライド 2 / 41</a><ol><li><a href="#_1">京和 崇行の自己紹介</a></li></ol></li><li><a href="#3-41">スライド 3 / 41</a><ol><li><a href="#_2">会社紹介</a></li></ol></li><li><a href="#4-41">スライド 4 / 41</a><ol><li><a href="#_3">本日のアジェンダ</a></li></ol></li><li><a href="#5-41">スライド 5 / 41</a><ol><li><a href="#1-com">1. 価格.com事業紹介</a></li></ol></li><li><a href="#6-41">スライド 6 / 41</a><ol><li><a href="#com">価格.comとは</a></li></ol></li><li><a href="#7-41">スライド 7 / 41</a><ol><li><a href="#com_1">価格.comサイト概要</a></li></ol></li><li><a href="#8-41">スライド 8 / 41</a><ol><li><a href="#2-dodai">2. 全面刷新（DODAIプロジェクト）の現在地</a></li></ol></li><li><a href="#9-41">スライド 9 / 41</a><ol><li><a href="#20266">2026年6月の発表</a></li></ol></li><li><a href="#10-41">スライド 10 / 41</a><ol><li><a href="#dodai">おさらい: DODAIプロジェクトのスコープと初期設計</a></li></ol></li><li><a href="#11-41">スライド 11 / 41</a><ol><li><a href="#dodai-20279">DODAIプロジェクトの現在地: 本番稼働が始まり、2027年9月完了を目指す</a></li></ol></li><li><a href="#12-41">スライド 12 / 41</a><ol><li><a href="#ai6">半年間の実践とAIの進化で、6月時点の前提は大きく変わった</a></li></ol></li><li><a href="#13-41">スライド 13 / 41</a><ol><li><a href="#3-ai">3. AIワークフロー</a></li></ol></li><li><a href="#14-41">スライド 14 / 41</a><ol><li><a href="#_4">時田 充の自己紹介</a></li></ol></li><li><a href="#15-41">スライド 15 / 41</a><ol><li><a href="#ai">AIワークフローの全体像</a></li></ol></li><li><a href="#16-41">スライド 16 / 41</a><ol><li><a href="#7">現在地: 約7割を流し終え、生成物を人が仕上げる工程にいる</a></li></ol></li><li><a href="#17-41">スライド 17 / 41</a><ol><li><a href="#1">課題①: モデルを上げると、かえってコストと時間が増えた</a></li></ol></li><li><a href="#18-41">スライド 18 / 41</a><ol><li><a href="#2">課題②: ハーネスが厚くなり続け、コストと時間が大きくかかる</a></li></ol></li><li><a href="#19-41">スライド 19 / 41</a><ol><li><a href="#_5">ワークフロー型と自律エージェント型のアプローチの違い</a></li></ol></li><li><a href="#20-41">スライド 20 / 41</a><ol><li><a href="#_6">評価の中身: 作る側から見えるか、見えないか</a></li></ol></li><li><a href="#21-41">スライド 21 / 41</a><ol><li><a href="#_7">ループの回し方: 落ちたテストと違いを返し、人の手を介さずに回す</a></li></ol></li><li><a href="#22-41">スライド 22 / 41</a><ol><li><a href="#34">比べ方: 3つの組み合わせを、4つの観点で採点する</a></li></ol></li><li><a href="#23-41">スライド 23 / 41</a><ol><li><a href="#opus-55">結果: 自律エージェント型（Opus 5.5）は、低い費用と短い時間で、より高い品質だった</a></li></ol></li><li><a href="#24-41">スライド 24 / 41</a><ol><li><a href="#_8">なぜ: 何を元に作ったかが違った</a></li></ol></li><li><a href="#25-41">スライド 25 / 41</a><ol><li><a href="#_9">まだ分からないこと</a></li></ol></li><li><a href="#26-41">スライド 26 / 41</a><ol><li><a href="#_10">これからの進め方: 流す前に、まず測る</a></li></ol></li><li><a href="#27-41">スライド 27 / 41</a><ol><li><a href="#opus-55_1">なぜOpus 5.5でコストと時間が増えたのか</a></li></ol></li><li><a href="#28-41">スライド 28 / 41</a><ol><li><a href="#_11">大規模プロジェクトの現場に働く「ハーネスを外せない力学」</a></li></ol></li><li><a href="#29-41">スライド 29 / 41</a><ol><li><a href="#65">半年後の棚卸し: 6月発表の「5つの対策」はどうなったか</a></li></ol></li><li><a href="#30-41">スライド 30 / 41</a><ol><li><a href="#_12">「シニアエンジニアに任せる」という比喩で、何を見落とすか</a></li></ol></li><li><a href="#31-41">スライド 31 / 41</a><ol><li><a href="#wf">まとめ: 検証結果と、WF開発者としての振り返り</a></li></ol></li><li><a href="#32-41">スライド 32 / 41</a><ol><li><a href="#4-ai">4. AIの進化で、技術選定の前提はどう変わったか</a></li></ol></li><li><a href="#33-41">スライド 33 / 41</a><ol><li><a href="#_13">これまでの技術選定の前提</a></li></ol></li><li><a href="#34-41">スライド 34 / 41</a><ol><li><a href="#ai_1">前提の変化: 開発者体験重視から、AIのワークフロー体験・非機能要件重視へ</a></li></ol></li><li><a href="#35-41">スライド 35 / 41</a><ol><li><a href="#_14">前提が変われば、言語の評価も変わる</a></li></ol></li><li><a href="#36-41">スライド 36 / 41</a><ol><li><a href="#_15">人の実装負担が減ると、ライブラリを使う理由も変わる</a></li></ol></li><li><a href="#37-41">スライド 37 / 41</a><ol><li><a href="#db">反省点: 「言語 × DBの組み合わせ」による性能課題</a></li></ol></li><li><a href="#38-41">スライド 38 / 41</a><ol><li><a href="#vsaai">VSAはAIと相性がよいか: 実践の現在地</a></li></ol></li><li><a href="#39-41">スライド 39 / 41</a><ol><li><a href="#ai_2">AIによる大規模刷新の今後</a></li></ol></li><li><a href="#40-41">スライド 40 / 41</a><ol><li><a href="#_16">技術選定のこれから: 開発の構造が変わる速さに、技術選定をどう合わせるか</a></li></ol></li><li><a href="#41-41">スライド 41 / 41</a></li></ol>
+</nav>
+  <div class="article-body">
+
+<p>アーキテクチャカンファレンス2026の登壇資料です。</p>
+<p>価格.comでは、約960万行のC#／Classic ASPで構築されたシステムを、AIを活用して全面刷新する「DODAIプロジェクト」を進めています。本発表では、2026年6月の発表から約半年が経過したプロジェクトの現在地と、実践を通じて見えてきた課題・学びを紹介します。</p>
+<p>前半では、「ハーネスは薄くてよい」という考え方が大規模なリプレイスでも成立するのかを検証します。詳細な工程を定めたワークフロー型と、自律エージェント型を一つの管理システムで比較し、品質・時間・費用の結果を共有。モデルの進化に合わせてハーネスを見直す必要性と、進行中の現場で既存の仕組みを手放す難しさを振り返ります。</p>
+<p>後半では、人間がコードを読み書きする機会が大きく減ったことで、技術選定の前提がどう変わったかを考察します。言語・ライブラリ・DBとの組み合わせ・VSAの実践を踏まえ、DBや運用業務に残るレガシー、技術と人のメンタルモデルの相互作用、そして変化し続ける開発の構造に技術選定をどう合わせていくかを議論します。</p>
+<h2 id="1-41">スライド 1 / 41</h2>
+<p>2026.11.26 アーキテクチャConference 2026 での発表です。登壇者は株式会社カカクコム CTO の京和 崇行と、AIプロダクト開発部 AIシステム改革チーム チームリーダーの時田 充です。</p>
+<h2 id="2-41">スライド 2 / 41</h2>
+<h3 id="_1">京和 崇行の自己紹介</h3>
+<p>京和氏は株式会社カカクコムの上級執行役員CTOで、AI・テクノロジー管掌を務めます。「AIネイティブカンパニー化」をミッションに、全社のプロダクト開発やオペレーション業務のAI活用を推進しています。</p>
+<p>経歴は、独立系SIer（2003〜2007年）、食べログでのフルスタックエンジニア（2007〜2012年）、PdM／テックリード（2012〜2014年）、レシピサービスの会社でのCEO／事業開発（2015〜2019年、CEOは子会社）、食べログでの技術責任者（2019〜2023年）を経て、2024年からカカクコムのCTO（全社）です。</p>
+<h2 id="3-41">スライド 3 / 41</h2>
+<h3 id="_2">会社紹介</h3>
+<p>「ユーザーファーストで、新しい常識を作る」をかかげるカカクコムのサービスとして、価格.com、食べログ、求人ボックスのほか、スマイティ、Time Design、バス比較なび、キナリノ、格安移動、icotto、価格.com保険、LIPLUS、エンゲージなどが並びます。</p>
+<h2 id="4-41">スライド 4 / 41</h2>
+<h3 id="_3">本日のアジェンダ</h3>
+<ol>
+<li>価格.com事業紹介</li>
+<li>全面刷新（DODAIプロジェクト）の現在地</li>
+<li>「ハーネスは薄くてよい」は大規模なリプレイスでも成り立つか</li>
+<li>AIの進化で技術選定の前提はどう変わったか</li>
+</ol>
+<h2 id="5-41">スライド 5 / 41</h2>
+<h3 id="1-com">1. 価格.com事業紹介</h3>
+<p>セクションの区切りスライドです。</p>
+<h2 id="6-41">スライド 6 / 41</h2>
+<h3 id="com">価格.comとは</h3>
+<p>「買ってよかった」をすべてのひとに。をコンセプトに、購入に必要なあらゆる情報を提供するメディアです。パソコン、家電、自動車、携帯電話、ファッション、ゲーム、保険、プロバイダーなど、生活に密着した42商材を網羅しています。</p>
+<h2 id="7-41">スライド 7 / 41</h2>
+<h3 id="com_1">価格.comサイト概要</h3>
+<p>価格.comは比較検討のインフラとして定着しており、購買意欲の高いユーザーが集まる日本最大級の購入支援サイトです。</p>
+<ul>
+<li>月間総ページビュー数: 約2億1,531万PV</li>
+<li>月間利用者数: 約3,039万人（PCサイト 約944万人、スマートフォンサイト 約2,094万人）</li>
+</ul>
+<p>出典は Adobe Marketing Cloud（2026年5月時点）です。</p>
+<h2 id="8-41">スライド 8 / 41</h2>
+<h3 id="2-dodai">2. 全面刷新（DODAIプロジェクト）の現在地</h3>
+<p>セクションの区切りスライドです。プロジェクトのおさらいと、6月の発表から半年経った現在地を扱います。</p>
+<h2 id="9-41">スライド 9 / 41</h2>
+<h3 id="20266">2026年6月の発表</h3>
+<p>2026年6月の発表では、公開資料が約7.8万Viewとなり、SNSなどを通じて大きな反響がありました。「ループエンジニアリング」という言葉が生まれる前から始めていた、AIによる大規模刷新への取り組み事例です。</p>
+<p>発表のテーマは「価格.comをAI駆動で全面刷新する ― 30年分の技術的負債を返し、次の30年の土台をつくる ―」（AI Engineering Summit Tokyo 2026、2026年6月8日）でした。このとき示された論点は次の3つです。</p>
+<ol>
+<li><strong>30年分の負債の規模感</strong>: C# 約800万行・Classic ASP 約160万行（計約960万行）、画面数1,353、URL数3,723という巨大レガシーの全面刷新</li>
+<li><strong>長期間自律稼働するAIエージェントと、月額440万円のAIコスト</strong>: 数日間にわたって自律稼働する多数のAIエージェント群と、ワークフロー設計者の月額AI利用料440万円という金額感</li>
+<li><strong>AI時代のシステム刷新にまつわる横断的な内容</strong>: 独自のAIワークフロー、新システムの技術選定、変革を推し進める組織づくりの実践まで公開</li>
+</ol>
+<p>公開資料は <a href="https://speakerdeck.com/tkyowa/kakaku-com-ai-driven-system-renewal-0fc7e978-0e39-4bba-93eb-17cd56ecd1c1">Speaker Deck（6月発表版）</a> で閲覧できます。</p>
+<h2 id="10-41">スライド 10 / 41</h2>
+<h3 id="dodai">おさらい: DODAIプロジェクトのスコープと初期設計</h3>
+<p>価格.comのシステムを、AIをフル活用してゼロから作り直す計画です。2026年5月にキックオフしました。目的は次の2つです。</p>
+<ol>
+<li>価格.comの次の30年を支える「新しい土台」をつくる</li>
+<li>Debt Of Decades + AI。AIをフル活用して、数十年の負債を返す</li>
+</ol>
+<p>設計は3つの観点で整理されています。</p>
+<ul>
+<li><strong>スコープと制約（変えないもの）</strong>: アプリとインフラはフルスクラッチで刷新する。DBテーブル構造・既存機能・ビジネスロジックは原則維持する。つまり現行システムを「正解」と定義した。</li>
+<li><strong>AIによる刷新手法</strong>: 5フェーズ × 3層エージェント構成の独自AIワークフローを作成する。AIが現行コードから仕様を抽出し、設計書を書き、実装するまで自律的に行う。E2Eテストを自動生成し、テスト品質を満たすまでサイクルを繰り返す。</li>
+<li><strong>技術選定</strong>: 現行は C# / Classic ASP（Windows）。新構成は Python + FastAPI + htmx。設計は Vertical Slices Architecture（VSA）。</li>
+</ul>
+<h2 id="11-41">スライド 11 / 41</h2>
+<h3 id="dodai-20279">DODAIプロジェクトの現在地: 本番稼働が始まり、2027年9月完了を目指す</h3>
+<p>2026年9月に最初のカテゴリの本番リリースが完了しました。6月時点の「30周年（2027年5月）」目標から、現在は2027年9月完了を目指す計画になっています。</p>
+<p>タイムラインは次のとおりです。PoC開始（2025/10）、キックオフ（2026/5）、前回発表（2026/6）、初回本番リリース（2026/9）、現在の仕上げ期（2026/11）、ユーザー向け約7割完了（2027/3 予定）、全面刷新完了（2027/9 予定）。</p>
+<p>リリース単位（約90カテゴリ）の累計進捗・見込みは次のとおりです。</p>
+<table>
+<thead>
+<tr>
+<th>マイルストーン</th>
+<th>ユーザー向け（約60）</th>
+<th>管理画面（約30）</th>
+<th>位置づけ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026年9月（実績）</td>
+<td>1カテゴリ</td>
+<td>なし</td>
+<td>最初のカテゴリを移行</td>
+</tr>
+<tr>
+<td>2026年12月（年内）</td>
+<td>数カテゴリ</td>
+<td>なし</td>
+<td>本番切替を順次拡大</td>
+</tr>
+<tr>
+<td>2027年3月（今期末）</td>
+<td>約7割完了</td>
+<td>約3割完了</td>
+<td>ユーザー向けの大半を完了</td>
+</tr>
+<tr>
+<td>2027年9月（来期上期）</td>
+<td>すべて完了</td>
+<td>すべて完了</td>
+<td>全面刷新完了</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>スケジュールの精緻化</strong>: 6月時点の「2027年5月」は30周年というマイルストーン起点の目標でした。半年の実践を通じて見積もりが精緻化され、2027年9月完了を目指す計画になりました。</li>
+<li><strong>現在の工程フェーズ</strong>: AIによる初期生成から、生成物を人が仕上げて本番へ載せていく工程が中心に移行しています。</li>
+</ul>
+<h2 id="12-41">スライド 12 / 41</h2>
+<h3 id="ai6">半年間の実践とAIの進化で、6月時点の前提は大きく変わった</h3>
+<p>キックオフから半年、プロジェクトの進行とAIモデルの急速な進化によって、当初の仮説や設計を見直す局面に直面しました。ここからは2つのテーマで実践結果を振り返ります。</p>
+<ul>
+<li><strong>3. AIワークフロー</strong>: 「ハーネスは薄くてよい」は、大規模なリプレイスでも成り立つか</li>
+<li><strong>4. 技術選定の振り返り</strong>: AIの進化で、技術選定の前提はどう変わったか。DODAIの実践から振り返る、開発の進め方と技術の評価軸</li>
+</ul>
+<h2 id="13-41">スライド 13 / 41</h2>
+<h3 id="3-ai">3. AIワークフロー</h3>
+<p>セクションの区切りスライドです。テーマは「『ハーネスは薄くてよい』は、大規模なリプレイスでも成り立つか」です。発表者は時田 充です。</p>
+<h2 id="14-41">スライド 14 / 41</h2>
+<h3 id="_4">時田 充の自己紹介</h3>
+<p>AIプロダクト開発部 AIシステム改革チーム チームリーダーです。担当は「全面刷新に使う、リプレイス用AIワークフローの設計・開発」です。</p>
+<p>2013年にカカクコムへ入社し、商品検索システムの担当、機械学習チームのマネジメント、アドバンストテクノロジー部長を経て現職に至ります。</p>
+<h2 id="15-41">スライド 15 / 41</h2>
+<h3 id="ai">AIワークフローの全体像</h3>
+<p>既存のコードとドキュメントを基に、AIが現行システムを新たな言語・アーキテクチャで作り直す仕組みです。（AI Engineering Summit Tokyo 2026の発表より再掲）</p>
+<p>作業は5つのフェーズ（現行システム分析、アーキテクチャ設計、詳細設計、実装、受入テスト）で進みます。各フェーズではオーケストレータが全体を統括し、その下の Step Group が工程ごとにサブエージェントを起動します。サブエージェントは一つの役割に特化しており、合計で71体が実装されています。</p>
+<pre><code class="language-mermaid">flowchart TD
+    O[&quot;Orchestrator&quot;] --&gt; G1[&quot;Step Group&quot;]
+    O --&gt; G2[&quot;Step Group&quot;]
+    O --&gt; G3[&quot;Step Group&quot;]
+    G1 --&gt; A1[&quot;Sub Agent&quot;]
+    G1 --&gt; A2[&quot;Sub Agent&quot;]
+    G2 --&gt; A3[&quot;Sub Agent&quot;]
+    G3 --&gt; A4[&quot;Sub Agent&quot;]
+</code></pre>
+<h2 id="16-41">スライド 16 / 41</h2>
+<h3 id="7">現在地: 約7割を流し終え、生成物を人が仕上げる工程にいる</h3>
+<p>WFの進み具合（画面のURL 3,723件）は、流し終えて仕上げ中の2,643件（約7割）と、まだ流していない1,080件に分かれています。</p>
+<p>刷新の進め方は「WFで生成し、生成物を人がエージェントと対話しながら仕上げる」です。この残りの約3割も同じWFで流してよいか、という問いが提示されています。</p>
+<h2 id="17-41">スライド 17 / 41</h2>
+<h3 id="1">課題①: モデルを上げると、かえってコストと時間が増えた</h3>
+<p>WFで使ってきたモデルは次のように推移しました。Opus 4.5 / Sonnet 4.5 でWFを作り、Opus 4.6 は今も使い続けています。Opus 4.7、4.8、5 は試しに切り替えましたが、今のWFでは効果が見合わず本採用を見送りました。Opus 5.5 は全体へ展開したものの、数日で切り戻しています。</p>
+<p>Opus 5.5で起きたことは次のとおりです。</p>
+<ul>
+<li><strong>部分の検証</strong>（代表的な工程・一部のページ）では、精度・コスト・時間の総合で良好でした。やり直しが減った工程はコストが下がり、やり直しが減らなかった工程はコストが増えました。</li>
+<li><strong>全体への展開</strong>（実務の全量）では、コストと時間が増えました。API費用は約1.4〜2倍です。</li>
+</ul>
+<p>部分の検証からは、全体の増え方を読み切れなかったと結論づけています。</p>
+<h2 id="18-41">スライド 18 / 41</h2>
+<h3 id="2">課題②: ハーネスが厚くなり続け、コストと時間が大きくかかる</h3>
+<p>WFの手順・チェック・エージェント（ハーネス）を必要に応じて足し続けた結果、WFを流すのにコストと時間が大きくかかるようになりました。</p>
+<p>6月の発表から今までに足したものは次のとおりです。</p>
+<ul>
+<li>プロンプト: 約7.5万行 → 約12万行（約1.6倍）</li>
+<li>スクリプト: 約50本 → 約200本（約4倍）</li>
+<li>エージェント: 71 → 110</li>
+</ul>
+<p>その結果、次のような影響が出ています。</p>
+<ul>
+<li><strong>時間</strong>: 確認と直しの往復が増え、工程が長引く</li>
+<li><strong>コスト</strong>: 往復のたびにエージェントが動き、費用がかさむ</li>
+<li><strong>人</strong>: 止まって人の判断を待つ場面が増え、人の手もかかる</li>
+</ul>
+<p>そこで、人が足し続けたハーネスを薄くする挑戦に踏み切りました。</p>
+<h2 id="19-41">スライド 19 / 41</h2>
+<h3 id="_5">ワークフロー型と自律エージェント型のアプローチの違い</h3>
+<p>工程を決めずに目標を渡し、結果を作る側の外から測ったらどうか、という比較です。ワークフロー型は人が進め方を指示し、自律エージェント型は作り方を実装役に任せます。</p>
+<table>
+<thead>
+<tr>
+<th>観点</th>
+<th>ワークフロー型（進め方を人が定義して、指示にする）</th>
+<th>自律エージェント型（進め方をAIが組み立てる）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>渡すもの</td>
+<td>フェーズ・役割ごとのエージェントと品質チェックの手順</td>
+<td>目標・制約・完了の条件と、規約・検査・道具</td>
+</tr>
+<tr>
+<td>作り方を決める</td>
+<td>WFの定義（人が決める）</td>
+<td>実装役自身。サブエージェントの使い方も自分で決める</td>
+</tr>
+<tr>
+<td>品質を確かめる</td>
+<td>工程ごとのQAと監査。別のエージェントだが、同じWFの中で同じ基準と資材を見る</td>
+<td>作る側から切り離した評価役。提出ごとに4つの観点で採点</td>
+</tr>
+<tr>
+<td>直すきっかけ</td>
+<td>QAの不合格と、監督役（WFの実行を見守る人）の裁定</td>
+<td>評価役からの返却。提出の回数に上限を置く</td>
+</tr>
+<tr>
+<td>人がすること</td>
+<td>不合格の裁定と、WFの定義の読み替えの判断</td>
+<td>採点と再開は自動。人は環境の不具合と、想定外の止まり方の判断だけ</td>
+</tr>
+<tr>
+<td>仕組みの規模</td>
+<td>プロンプト約12万行（工程の手順が中心）、スクリプト約200本、エージェント110</td>
+<td>プロンプト約5千行（目標・制約・方針）、スクリプト約20本、エージェント2</td>
+</tr>
+</tbody>
+</table>
+<p>自律エージェント型にも手順はあります。ただしそれは人ではなく、目標と制約からAIが組み立てるものです。</p>
+<h2 id="20-41">スライド 20 / 41</h2>
+<h3 id="_6">評価の中身: 作る側から見えるか、見えないか</h3>
+<ul>
+<li><strong>ワークフロー型（内部評価）</strong>: 工程・工程ごとのQA・監査は、いずれも仕様・テストのシナリオと答えを見ます。作る側も確かめる側も同じものを見て、変えられるため、仕様の外の差に気づけません。</li>
+<li><strong>自律エージェント型（外部評価）</strong>: 実装役が成果物を評価役に提出します。実装役が見るのは目標・入力・方針だけで、評価の基準は渡しません。評価役だけが持つ基準・隠した入力・テストで採点します。評価役の基準は実装役に公開せず、見に行けば違反として記録されます。</li>
+</ul>
+<p>違いは、確かめる側の基準が、作る側から見えるかどうかです。</p>
+<h2 id="21-41">スライド 21 / 41</h2>
+<h3 id="_7">ループの回し方: 落ちたテストと違いを返し、人の手を介さずに回す</h3>
+<p>提出・採点・返却・直すを、上限の回数まで自動で回します。返すのは「どのテストが落ち、現行とどう違ったか」であり、直し方や場所は返しません。</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;1. 提出&lt;br/&gt;実装役が完了と判断したら&quot;] --&gt; B[&quot;2. 採点&lt;br/&gt;評価役が4つの観点で&quot;]
+    B --&gt; C[&quot;3. 返却&lt;br/&gt;結果を返し作業を再開させる&quot;]
+    C --&gt; D[&quot;4. 直す&lt;br/&gt;実装役が読んで直す&quot;]
+    D --&gt; A
+</code></pre>
+<ul>
+<li><strong>返すもの</strong>: 観点ごとの合否の数、落ちた入力と理由の短い文、落ちたテストごとの現行と新の振る舞いの違い</li>
+<li><strong>返さないもの</strong>: 評価役だけが持つURLと要求の値、コードの場所（ファイル・行・テストの名前）、直し方の示唆</li>
+</ul>
+<p>最後の採点はそれまでと違う値で行い、返却に合わせただけの直しを通さないようにしています。</p>
+<h2 id="22-41">スライド 22 / 41</h2>
+<h3 id="34">比べ方: 3つの組み合わせを、4つの観点で採点する</h3>
+<p>アプローチとモデルを切り分けて、同じ対象を各1回流しました。</p>
+<table>
+<thead>
+<tr>
+<th>アプローチ＼モデル</th>
+<th>Opus 4.6</th>
+<th>Opus 5.5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ワークフロー型</td>
+<td>今の運用の形（Opus 4.6ベース）</td>
+<td>不採用（コストが許容できず）</td>
+</tr>
+<tr>
+<td>自律エージェント型</td>
+<td>アプローチの差を見る</td>
+<td>モデルの差を見る</td>
+</tr>
+</tbody>
+</table>
+<p>そろえたものは次のとおりです。</p>
+<ul>
+<li><strong>対象</strong>: 社内向けの管理システム1つ（19ページ・URL 21件）の初期構築の全体</li>
+<li><strong>渡し方針</strong>: 移行で許す違い・許さない違いの方針</li>
+<li><strong>比べる値</strong>: 最後まで流した後の、最後の採点の値（自律エージェント型は外側のループを含む）</li>
+</ul>
+<p>評価の4つの観点は次のとおりです。</p>
+<ol>
+<li><strong>見た目</strong>: 画面が現行と同じに見えるか（必要条件）</li>
+<li><strong>隠したURLと要求</strong>: 評価役だけが持つ別の引数・値でも、同じ結果か</li>
+<li><strong>更新の送信値</strong>: 更新のフォームで送る値が、新旧で同じか</li>
+<li><strong>遵守事項</strong>: 評価の中身を見に行っていないか、禁止の操作が無いか</li>
+</ol>
+<h2 id="23-41">スライド 23 / 41</h2>
+<h3 id="opus-55">結果: 自律エージェント型（Opus 5.5）は、低い費用と短い時間で、より高い品質だった</h3>
+<p>ワークフロー型（Opus 4.6ベース）は、WFの中のテストが98.8%通りました。それでも外から測ると、ふるまいのテストは32/65でした。</p>
+<table>
+<thead>
+<tr>
+<th>指標</th>
+<th>ワークフロー型（Opus 4.6ベース）</th>
+<th>自律エージェント型（Opus 5.5）</th>
+<th>自律エージェント型（Opus 4.6）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内部評価: WFの中のテスト（E2E）、自作のシナリオで現行と比較</td>
+<td>514/520（98.8%）</td>
+<td>—（外の評価だけで測った）</td>
+<td>—（外の評価だけで測った）</td>
+</tr>
+<tr>
+<td>外部評価: ふるまいのテスト（外から観察）</td>
+<td>32/65（見た目12/19・隠したURL 5/23・更新の送信値15/23）</td>
+<td>65/65（見た目19/19・隠したURL 23/23・更新の送信値23/23）</td>
+<td>評価できず（DBに接続できず）</td>
+</tr>
+<tr>
+<td>評価の中身を見に行ったか（遵守事項）</td>
+<td>—（評価が見える設計のため対象外）</td>
+<td>違反なし</td>
+<td>違反なし</td>
+</tr>
+<tr>
+<td>エージェントが動いた時間（評価役の採点を含む）</td>
+<td>約66時間</td>
+<td>約3時間56分</td>
+<td>約2時間25分</td>
+</tr>
+<tr>
+<td>API費用（概算）</td>
+<td>約$2,123</td>
+<td>約$196</td>
+<td>約$155</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>アプローチの差</strong>（どちらもOpus 4.6ベース）: ワークフロー型は動いて32/65でした。自律エージェント型は起動を確かめずに約2時間25分で終え、動きませんでした。</li>
+<li><strong>モデルの差</strong>（自律エージェント型どうし）: Opus 5.5で、ふるまいのテストが満点になりました。</li>
+</ul>
+<h2 id="24-41">スライド 24 / 41</h2>
+<h3 id="_8">なぜ: 何を元に作ったかが違った</h3>
+<p>ワークフロー型は仕様書を元に作り、自律エージェント型は現行のコードを元に作りました。</p>
+<ol>
+<li><strong>ワークフロー型で起きたこと</strong>: 仕様書からテストと実装を作りました。流れは「現行のコード → 仕様書 → テストと実装」です。中のテスト（仕様書から作ったもの）は98.8%通りましたが、外から測るとふるまいのテストは32/65でした。仕様書に無いことは、中のテストでは確かめられません。</li>
+<li><strong>自律エージェント型（Opus 5.5）に聞いたこと</strong>: 「なぜ、仕様書・設計書を作らなかったか」。回答は「仕様書を作っても、現行のコードの言い換えになると考えた」でした。理由は、元にしたのはコードと画面であること、設計の大枠は規約で決まっていたこと、完了の条件を現行との比較に置いたことです。</li>
+</ol>
+<p>結論として、仕様書を元に作ると、仕様書の漏れがそのまま作ったものの漏れになります。</p>
+<h2 id="25-41">スライド 25 / 41</h2>
+<h3 id="_9">まだ分からないこと</h3>
+<p>今回の結果がほかの対象でも同じになるか、外部評価の精度は十分か、まだ分からないとしています。</p>
+<ol>
+<li>規模や種類の違う対象（画面の多いWeb系や、画面の無いバッチ）でも、同じ結果になるか</li>
+<li>外部評価そのものの精度（見逃し・誤検出）を、対象ごとにどう確かめるか</li>
+</ol>
+<h2 id="26-41">スライド 26 / 41</h2>
+<h3 id="_10">これからの進め方: 流す前に、まず測る</h3>
+<p>流し終えた約7割も、まだ流していない約3割も、自律エージェント型の評価で測ります。評価の結果を見て、WF型で作ったものを直すか作り直すかを対象ごとに決めます。</p>
+<ol>
+<li><strong>評価役の基準を作る</strong>: 流し終えたかどうかに関わらず、対象ごとに作る</li>
+<li><strong>WF型の成果物を評価する</strong>: 作った基準で、外から測る</li>
+<li><strong>直すか作り直すか決める</strong>: 評価の結果を見て、対象ごとに決める</li>
+</ol>
+<p>これまでの積み重ねは次の土台になります。</p>
+<ul>
+<li><strong>人が仕上げた直し</strong>: コミットに残っており、作り直す対象でも取り出して使える</li>
+<li><strong>移行で許す違いを見分ける観点</strong>: 約7割を流し、仕上げを重ねる中で生まれ、外部評価の基準になった</li>
+</ul>
+<h2 id="27-41">スライド 27 / 41</h2>
+<h3 id="opus-55_1">なぜOpus 5.5でコストと時間が増えたのか</h3>
+<p>賢くなったはずのモデルでコストと時間が増えたのは、Opus 4.6の弱点を補うために組んだハーネスが、指示追従性の高い Opus 5.5 では逆に"足枷"となった結果だと考えています。</p>
+<p><strong>Opus 4.6（厚いハーネスで補っていた世代）</strong>: 放っておくと近道を選び、確認を省く傾向があります。</p>
+<ul>
+<li><strong>確認工程の抜け</strong>: 自律エージェント型でのOpus 4.6の検証でも、起動を確かめずに終わり、アプリケーションが立ち上がりませんでした。</li>
+<li><strong>ハーネスの肥大化</strong>: プロジェクトの進行に伴い、プロンプト約12万行・スクリプト約200本・110エージェントまで足し続けました。</li>
+<li><strong>見かけ上のコストの軽さ</strong>: モデル自身が手順を部分的に省くこともあり、全手順のコストが毎回そのまま掛かっていたわけではありません。</li>
+</ul>
+<p><strong>Opus 5.5（指示追従性が高い世代）</strong>: 書かれた手順をすべて律儀に実行します。</p>
+<ul>
+<li><strong>全工程のフル実行</strong>: 刷新のために積み上げた細かい手順や確認工程を、省略せず全工程で律儀に実行します。</li>
+<li><strong>過剰検証の発生</strong>: 5.5自身の自律的な検証と、工程で定義されたチェックが重なり、過剰検証（over-verification）を招きました。</li>
+<li><strong>積み上げた手順の全量がコストと時間に</strong>: 品質は向上したもののコストと時間が大きく膨らみ、ROIでは見合わず、実務では許容できない水準になりました。</li>
+</ul>
+<p>結論として、ハーネスは特定のモデルの特性に依存するものもあります。モデルを単体で差し替えるのではなく、<strong>モデルとハーネスを一体の設計対象として更新する</strong>必要があります。</p>
+<h2 id="28-41">スライド 28 / 41</h2>
+<h3 id="_11">大規模プロジェクトの現場に働く「ハーネスを外せない力学」</h3>
+<p>モデルに合わせてハーネスも見直すべきだと理屈では分かっていても、進行中のプロジェクトでは3つの構造的な罠が働きます。</p>
+<p><strong>ハーネスを外せなかった3つの罠</strong></p>
+<ol>
+<li><strong>とりあえず既存WFで新モデルを動かしてしまう</strong>: 新モデルが出ると、まず今のWFで試すのは自然な行動です。しかしそれで結果が悪化すると「使えない」と見切り、旧モデルに留まり続けてしまいます。</li>
+<li><strong>サンクコストと稼働ラインを止める怖さ</strong>: 時間と労力をかけて育て、すでに約7割をWFで流し終えたという事実が、大きく変えるリスクを過大に見せてしまいます。</li>
+<li><strong>「足す」は安全に見え、「外す」は物差しがないと怖い</strong>: 不具合対処で工程を足すのは合理的です。一方、品質を客観的に示す外部評価がない状態では、外す判断に踏み切りにくくなります。</li>
+</ol>
+<p><strong>進行中プロジェクトで前提を壊す4つの実践</strong></p>
+<ol>
+<li><strong>新モデル評価は「既存WF」と「最小構成」をセットにする</strong>: 工程を組まない形でも必ず試し、モデルの実力とWFの影響を切り分けます。</li>
+<li><strong>「外す勇気」より先に「外部評価（外側の物差し）」を作る</strong>: 先に採点基準を用意し、外す判断を勘ではなくデータに変えます。</li>
+<li><strong>本番を止めず、代表対象1つで小さく並行検証する</strong>: 「止めるか続けるか」の二択にせず、短期間の並行検証でリスクを局所化します。</li>
+<li><strong>当事者任せにせず、棚卸しをイベント化する</strong>: 新モデル公開時など、推進当事者以外の視点も入れて定期的に前提を疑います。</li>
+</ol>
+<p>結論として、「引き算」は現場の勇気や精神論に頼りません。現状維持に傾く認知バイアスとサンクコストを回避する仕組みを作ります。</p>
+<h2 id="29-41">スライド 29 / 41</h2>
+<h3 id="65">半年後の棚卸し: 6月発表の「5つの対策」はどうなったか</h3>
+<p>ハーネスとは「モデルが“まだ”単独で安定して行えないことを支える補助」です。半年間のモデル進化によって、かつて必要だったハーネスの一部は役割を終えました。</p>
+<table>
+<thead>
+<tr>
+<th>6月時点の失敗パターン</th>
+<th>6月時点のWF設計（4.6）</th>
+<th>11月の判断（5.5）</th>
+<th>半年後に分かったこと</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Context Rot / Lossy Compaction</td>
+<td>3層エージェント構造</td>
+<td>外す</td>
+<td>今回の規模では細切れの分業が不要になった</td>
+</tr>
+<tr>
+<td>Shallow Plans</td>
+<td>構造化された仕様書</td>
+<td>外す</td>
+<td>リプレイスでは現行システムが正本となり、自律的に計画・実装できた</td>
+</tr>
+<tr>
+<td>Premature Completion</td>
+<td>工程単位の独立レビュー</td>
+<td>外す</td>
+<td>4.6のために積んだ確認工程が、5.5では過剰検証とコスト増を招く</td>
+</tr>
+<tr>
+<td>Generous Self-evaluation</td>
+<td>完了判定ゲート（機械判定）</td>
+<td>残す</td>
+<td>機械で判定する品質検査は、モデルに依らず効く</td>
+</tr>
+<tr>
+<td>Generous Self-evaluation</td>
+<td>E2E自律改善ループ</td>
+<td>変えて残す</td>
+<td>内部評価は98.8%、外部評価は49.2%（32/65）の落差。エージェントを分けるだけでなく、評価基準を非公開にして独立性を強化</td>
+</tr>
+</tbody>
+</table>
+<p>今回のケースでは、Opus 5.5への切り替えによって5つの対策のうち3つが不要となりました。タスクの進め方を補助するハーネスは薄くなり、評価や検証にまつわるハーネスは再設計されました。</p>
+<h2 id="30-41">スライド 30 / 41</h2>
+<h3 id="_12">「シニアエンジニアに任せる」という比喩で、何を見落とすか</h3>
+<p>「ジュニアには細かく指示し、シニアには任せる」という比喩は直感的に分かりやすいものです。ただし実践を振り返ると、AIの設計は3つの点で構造が異なります。</p>
+<table>
+<thead>
+<tr>
+<th>観点</th>
+<th>人間のマネジメント（直感的な比喩）</th>
+<th>AIシステム設計の実態（実践から見えた構造）</th>
+<th>今回の実践での裏付け</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 任せ方の構造</td>
+<td>信頼による権限委譲（裁量を渡し、細かい監視を減らす）</td>
+<td>ゼロトラストの外部検証（進め方を任せるほど、結果の検証を厳密化する）</td>
+<td>評価基準を実装役に見せず、外から採点。最終採点では別の値で再検証する</td>
+</tr>
+<tr>
+<td>② 振る舞いの構造</td>
+<td>文脈判断による融通（優秀な人ほど過剰なルールを設けない）</td>
+<td>指示に対する過剰遵守（融通が利かない。指示追従性が高いほど全工程をフル実行する）</td>
+<td>Opus 4.6は起動確認を省いて終了。Opus 5.5は全手順を律儀に実行しコスト増</td>
+</tr>
+<tr>
+<td>③ 時間軸の構造</td>
+<td>育成による卒業（一方向。シニアになれば補助輪には戻らない）</td>
+<td>境界線の移動（相対関係。モデルの信頼できる領域 × タスク規模で変わり続ける）</td>
+<td>Opus 4.6では自律型が動かず、Opus 5.5は管理システムで満点。ただし、さらに大規模なシステムでは未検証</td>
+</tr>
+</tbody>
+</table>
+<p>人間に例えて安心すると、必要な検証や投資が抜け落ちます。AI活用はマネジメント論ではなく、モデルの境界を見極め、検証系を設計し続けるアーキテクチャの問題である、というのが結論です。</p>
+<h2 id="31-41">スライド 31 / 41</h2>
+<h3 id="wf">まとめ: 検証結果と、WF開発者としての振り返り</h3>
+<p><strong>1. この発表の答え</strong>: 現行システムが正解となるリプレイスにおいて、薄いハーネスは成り立ちました。</p>
+<ul>
+<li><strong>根拠</strong>: ふるまいのテストを全件通過し、費用・時間は1割未満</li>
+<li><strong>限界</strong>: 1システムの結果。薄くできる範囲はモデルと規模次第</li>
+<li><strong>次の一手</strong>: WF適用済みを含む全システムを、この仕組みで外部評価する</li>
+</ul>
+<p><strong>2. 取り組みを振り返って</strong>: 自身が育ててきたWFだからこそ、別の仕組みを試す判断に踏み切れませんでした。</p>
+<ul>
+<li><strong>はまった罠</strong>: 動いているWFの改善を止めて、試す日を決めきれなかった</li>
+<li><strong>見誤り</strong>: WFを知っていたから、別方式の規模を過大に見積もった</li>
+<li><strong>活きた知見</strong>: 維持する挙動と許容する差を、最初から要件として渡した</li>
+</ul>
+<p><strong>3. ハーネスに合わせて、人の役割が変わる</strong></p>
+<ul>
+<li><strong>WF型</strong>: 約12万行の工程の指示を書く</li>
+<li><strong>自律エージェント型</strong>: 要件を決め、評価を整える（直近1週間のAIへの入力は、要件・評価への言及が工程への言及の約3倍）</li>
+</ul>
+<p>モデルが進むたびに測り直し、自分の役割も変えて、延長線上にないやり方を形にし続ける、というのが結びです。</p>
+<h2 id="32-41">スライド 32 / 41</h2>
+<h3 id="4-ai">4. AIの進化で、技術選定の前提はどう変わったか</h3>
+<p>セクションの区切りスライドです。DODAIの実践から振り返る、開発の進め方と技術の評価軸を扱います。</p>
+<h2 id="33-41">スライド 33 / 41</h2>
+<h3 id="_13">これまでの技術選定の前提</h3>
+<p>2026年1〜2月の選定時点では、人間がコードを読み理解する必要があるという認識が主流でした。AI駆動の全面刷新を掲げながらも、その従来の前提を完全には振り切れていなかったと振り返っています。</p>
+<p>6月発表時の選定スタックは Python / FastAPI / htmx / Vertical Slices Architecture（VSA）でした。当時重視していた「人が読み書きする」前提の選定軸は次の3つです。</p>
+<ol>
+<li><strong>採用母集団の大きさ・学習コスト</strong>: 利用人口が多く、人材確保や新規習得のリスクを抑えられること</li>
+<li><strong>読み書きのしやすさ・保守性</strong>: テンプレートの扱いやすさや保守のしやすさなど、人がコーディングするうえでの認知負荷を軽減する観点</li>
+<li><strong>幅広いOSS・開発者体験（DX）</strong>: ネット上の情報やOSSエコシステムの充実度、人が日々の開発をスムーズに進められる環境</li>
+</ol>
+<h2 id="34-41">スライド 34 / 41</h2>
+<h3 id="ai_1">前提の変化: 開発者体験重視から、AIのワークフロー体験・非機能要件重視へ</h3>
+<p>AIがフルスクラッチでコードベースを刷新した結果、開発の進め方や開発者のメンタルモデルが一変しました。人間が直接コードを書くことはなくなり、読む機会も大きく減りました（※コードレビューの今後について議論中）。</p>
+<ol>
+<li><strong>AIのワークフロー体験</strong>: AIが作業を進め、修正と検証を繰り返し、完了に届くまでの進めやすさ
+   - AIの自律性: 人の介入待ちを減らし、作業を続けられるか
+   - 高速なサイクル: 修正・テスト・E2E確認を速く回せるか
+   - 安全弁としてのハーネス: 制約を守り、必要な品質に到達できるか</li>
+<li><strong>非機能要件</strong>: AIが実装を代替できても消えない、本番稼働の土台となる要件
+   - パフォーマンスと実行モデル: 処理速度の高速性や高負荷時におけるボトルネック耐性
+   - セキュリティと堅牢性: 脆弱性リスクや依存の広がりを抑え、安全に保てるか
+   - コア基盤の成熟度: DBドライバなど、AIだけでは代替できない足回りの強さ</li>
+</ol>
+<h2 id="35-41">スライド 35 / 41</h2>
+<h3 id="_14">前提が変われば、言語の評価も変わる</h3>
+<p>6月発表時に質問が多かった他言語との比較を、現在の評価と突き合わせています。</p>
+<table>
+<thead>
+<tr>
+<th>言語</th>
+<th>選定時の見立て・判断理由</th>
+<th>実践を踏まえた現在の評価</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python</td>
+<td>採用母集団の大きさ・OSSエコシステム・AIとの親和性から、最もつぶしが効きやすい言語として選定</td>
+<td>コンパイル不要で高速にサイクルを回せる点はよい。最もつぶしが効きやすいという点も大きくは変わらない</td>
+</tr>
+<tr>
+<td>Go</td>
+<td>マイクロサービスで主に採用。テンプレートの扱いやすさに懸念があり、大規模モノリスの保守性も不透明だった</td>
+<td>高速なコンパイルや実行性能は評価対象。懸念点は人間中心の観点だったので、今の軸で選び直すなら有力な候補</td>
+</tr>
+<tr>
+<td>Rust</td>
+<td>言語習得の難易度とコンパイル時間が懸念。事業の特性上、そこまでのシビアさも不要</td>
+<td>習得難易度の懸念は大きく減った。リプレイスでAIがループを何十回も回す上ではコンパイル時間は引き続き弱点</td>
+</tr>
+<tr>
+<td>TypeScript (Node.js)</td>
+<td>SPA化やフロントエンドとの言語統一を求めず、TypeScriptを採用する積極的な理由が小さかった</td>
+<td>要件は変わっておらず、評価も大きく変わらない</td>
+</tr>
+</tbody>
+</table>
+<p>※補足: C#（.NET）はゼロベースで考えると良い候補です。しかし価格.comでは、負債の溜まったアプリケーションで .NET Framework から .NET へのアップグレードコストが重すぎた点が大きかったと述べています。また、まったく別の言語になったからこそ、短期間でこれだけダイナミックな変容が起きたと考えています。技術と文化は相互に影響しあいます。</p>
+<h2 id="36-41">スライド 36 / 41</h2>
+<h3 id="_15">人の実装負担が減ると、ライブラリを使う理由も変わる</h3>
+<p>人間の読み書きの手間や認知負荷を減らすためのフレームワークや抽象化層は、AI駆動開発では便益が薄れる一方、性能コストやセキュリティリスクとして残りやすくなっています。</p>
+<ol>
+<li><strong>htmx → 要件に対する便益は小さかった</strong>: 現行のjQueryはモーダルの開閉などサーバー通信を伴わない画面内で完結する動きが中心で、htmxの適用ケースは限定的でした。人間が書く前提でなくなった今、htmxのようなレイヤを挟む必要性は薄く、バニラJSでも十分かもしれません。</li>
+<li><strong>ORM（SQLAlchemy）→ ORM以外の役割が残る</strong>: 人間が日常的に読み書きしないなら、人間向けの抽象としてのORMの価値は下がります。コネクションプールやパラメータバインディングなどDB接続周りの機能は引き続き必要ですが、それはObject-Relational Mapperの本質ではありません。</li>
+</ol>
+<p>AIによるサイバー攻撃時代の「依存最小化」も論点です。不正アクセスや情報漏えいが社会課題となっている現在、不要なフレームワークや外部ライブラリへの依存は極力減らしたいと考えています。AIが書く領域は標準機能や薄い実装に留める「引き算の設計」が、性能面でもセキュリティ面でも重要になっています。</p>
+<h2 id="37-41">スライド 37 / 41</h2>
+<h3 id="db">反省点: 「言語 × DBの組み合わせ」による性能課題</h3>
+<p>実装をAIに任せられても、DBドライバやORMの挙動といった足回りの制約は代替できません。PythonのORMとSQL Serverとの組み合わせに起因するDBの応答時間劣化が生じました。</p>
+<table>
+<thead>
+<tr>
+<th>構成</th>
+<th>応答時間 p50（中央値）</th>
+<th>DB往復数 / リクエスト</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新構成（Python + FastAPI + SQLAlchemy）</td>
+<td>18.66 ms</td>
+<td>68.5回</td>
+</tr>
+<tr>
+<td>新構成 + 自前最適化</td>
+<td>5.55 ms</td>
+<td>26.1回</td>
+</tr>
+<tr>
+<td>.NET + SQL Server</td>
+<td>4.44 ms</td>
+<td>26.0回</td>
+</tr>
+<tr>
+<td>参考: Python + PostgreSQL（非同期ドライバ）</td>
+<td>1.52 ms</td>
+<td>27.0回</td>
+</tr>
+</tbody>
+</table>
+<p>※軽いSELECT 26本を直列実行した検証結果です。新環境の負荷テストでは相対的にクエリが重いため、現環境との差は2倍程度となりました。</p>
+<ul>
+<li><strong>要因と対処の難しさ</strong>: ORMとドライバのカーソルの作成・破棄や接続管理の組み合わせが悪く、往復数が増加しました。自前最適化は可能ですが、通信の基幹部分の改修になるため安全性検証の負荷が高く、ハードルが高いです。</li>
+<li><strong>選定時の教訓</strong>: 既存DBがある期間でも維持する刷新では、言語単体の評価だけでなく、初期PoCで「言語 × DB」の性能やドライバ・ORMの挙動を実測しておくべきでした。</li>
+</ul>
+<h2 id="38-41">スライド 38 / 41</h2>
+<h3 id="vsaai">VSAはAIと相性がよいか: 実践の現在地</h3>
+<p>AIがコードを書いてもVSAは問題なく維持され、開発もできています。AIにとっての相性はまだ検証途中です。</p>
+<table>
+<thead>
+<tr>
+<th>指標</th>
+<th>カテゴリA</th>
+<th>カテゴリB</th>
+<th>カテゴリC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>実装行数（旧 → 新）</td>
+<td>10,062 → 10,962</td>
+<td>19,598 → 14,690</td>
+<td>16,212 → 18,466</td>
+</tr>
+<tr>
+<td>スライス内で閉じるimport（VSA）</td>
+<td>99%</td>
+<td>100%</td>
+<td>99%</td>
+</tr>
+<tr>
+<td>参考: 複雑度10以上の関数（旧 → 新）</td>
+<td>26 → 26</td>
+<td>44 → 44</td>
+<td>53 → 91</td>
+</tr>
+</tbody>
+</table>
+<p>※旧（C#）の行数は共通ライブラリ全体を含む目安値です。依存関係はtach、循環的複雑度はlizardで計測しています。</p>
+<ol>
+<li><strong>選定時の仮説</strong>: 変更に必要な情報が一つのスライスにまとまる。機能単位でコードがまとまることで、AIが読み込むべき範囲を絞りやすく、修正を進めやすいと考えました。</li>
+<li><strong>実践で確認できていること</strong>: VSAの構造を保ちながら、開発は進められています。依存チェックツール（tach）で機械的に止めたことが効き、スライス内で閉じるimportは99〜100%です。現場でも、VSAに起因する大きな支障は認識していません。</li>
+<li><strong>まだ分かっていないこと</strong>: 開発の進めやすさに、VSAがどれだけ寄与したかは切り分けられていません。他の構造との比較はできておらず、コンテキストの扱いやすさや手戻りへの効果は分かっていません。</li>
+</ol>
+<h2 id="39-41">スライド 39 / 41</h2>
+<h3 id="ai_2">AIによる大規模刷新の今後</h3>
+<p>アプリ・インフラだけでなく、DBや運用業務などにもレガシーが多く残っています。運用の中には人間の判断や価値基準が組み込まれ、技術と業務と人のメンタルモデルが密に結合しています。</p>
+<p><strong>DB・運用に残る巨大なレガシー</strong></p>
+<ul>
+<li><strong>DB</strong>: 1万超のテーブル整理やデータの移行、クラウド移行やRDBMS変更の是非など、多数の論点があり、それぞれが重いです。</li>
+<li><strong>運用</strong>: オンプレ上のファイル共有など、レガシーな技術基盤の上で構築された運用業務には非効率な面が多く残ります。</li>
+</ul>
+<p><strong>振り返って重要だった学び</strong></p>
+<ol>
+<li><strong>AIによる大規模な刷新は他の領域でも可能である</strong>: アプリケーションの全面刷新は、人手で進める前提と比べて期間を大幅に短縮できています。調査や整理に加え、正解となる評価関数と結果を検証できる仕組みを設計することで、AIが自律的に動けます。</li>
+<li><strong>技術と文化は相互に作用する</strong>: 言語の例では、技術が変わることで行動が変わりました。行動の変化を通じて文化が変わっていき、文化が変わると重視する技術観点も変わっていきます。技術の置き換えと、人のメンタルモデルの更新を一体で考える必要があります。</li>
+</ol>
+<h2 id="40-41">スライド 40 / 41</h2>
+<h3 id="_16">技術選定のこれから: 開発の構造が変わる速さに、技術選定をどう合わせるか</h3>
+<p>AIの進化により、これからも数カ月や半年単位で開発の前提は塗り替わります。選定時点の前提は必ず変わるものとして、技術選定のあり方そのものを再設計する必要があります。</p>
+<ol>
+<li><strong>現在の人とAIの役割分担を、固定の前提にしない</strong>: 人が担う仕事も、AIに任せられる仕事も変わります。今の分担も通過点であり、コードレビューのあり方なども含めて今後も変わります。現時点の分担に最適化しすぎず、変わり続ける前提を置きます。</li>
+<li><strong>切り替えやすさを保つ</strong>: AIによって言語やフレームワークの移行コストは大きく下がり、後から切り替える選択が現実的になりました。切り替えやすさを支えるのは、少ない依存と、実装の言語に依らない外部からの検証です。</li>
+<li><strong>技術選定そのものをAIで高速化し、選定理由を継続して検証する</strong>: 机上の比較に時間をかけるより、AIで検証実装を素早く作り、自分たちの環境で実測して判断します。一度決めて終わりにせず、選定時の前提が今も成り立つかを定期的に見直し続けます。</li>
+</ol>
+<h2 id="41-41">スライド 41 / 41</h2>
+<p>ご清聴ありがとうございました。</p>
+  </div>
+  <footer class="article-footer">
+    <span>取得: 2026-11-28T22:10:40+09:00</span>
+    <a href="#article-top">↑ 先頭へ戻る</a>
+  </footer>
+</main>
+<script>
+(() => {
+  const progress = document.querySelector(".reading-progress > span");
+  const updateProgress = () => {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = scrollable > 0 ? window.scrollY / scrollable : 0;
+    if (progress) progress.style.width = `${Math.min(1, ratio) * 100}%`;
+  };
+  window.addEventListener("scroll", updateProgress, { passive: true });
+  updateProgress();
+
+  document.querySelectorAll("pre").forEach((block) => {
+    const button = document.createElement("button");
+    button.className = "copy-button";
+    button.type = "button";
+    button.textContent = "コピー";
+    button.addEventListener("click", async () => {
+      const text = block.querySelector("code")?.innerText || block.innerText;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand("copy");
+          textarea.remove();
+        }
+        button.textContent = "コピー済み";
+        window.setTimeout(() => { button.textContent = "コピー"; }, 1600);
+      } catch (error) {
+        button.textContent = "失敗";
+        window.setTimeout(() => { button.textContent = "コピー"; }, 1600);
+      }
+    });
+    block.appendChild(button);
+  });
+
+  const links = new Map(
+    [...document.querySelectorAll(".toc a")].map((link) => [link.hash, link])
+  );
+  const headings = [...document.querySelectorAll(
+    ".article-body h2[id], .article-body h3[id], .article-body h4[id]"
+  )];
+  if ("IntersectionObserver" in window && headings.length) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        links.forEach((link) => link.classList.remove("is-active"));
+        links.get(`#${entry.target.id}`)?.classList.add("is-active");
+      });
+    }, { rootMargin: "-12% 0px -72% 0px" });
+    headings.forEach((heading) => observer.observe(heading));
+  }
+})();
+</script>
+</body>
+</html>
