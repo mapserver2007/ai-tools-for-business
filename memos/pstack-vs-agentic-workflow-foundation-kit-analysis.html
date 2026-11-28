@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="pstackとagentic-workflow-foundation-kitの設計思想を、類似点・相違点・比較・併用時の境界設計の観点から分析したレポート">
+  <title>pstack と agentic-workflow-foundation-kit の設計思想比較</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #5d6b82;
+      --line: #d8e0eb;
+      --surface: #ffffff;
+      --surface-soft: #f5f8fc;
+      --accent: #2563eb;
+      --accent-soft: #eaf2ff;
+      --kit: #0f766e;
+      --kit-soft: #e8f7f4;
+      --warn: #a16207;
+      --warn-soft: #fff7df;
+      --danger: #b42318;
+      --danger-soft: #fff0ed;
+      font-family: -apple-system, BlinkMacSystemFont, "Avenir Next",
+        "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+      color: var(--ink);
+      background: #eef3f8;
+      line-height: 1.75;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #eef3f8;
+    }
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 22px 80px;
+    }
+    .hero {
+      padding: 46px 46px 40px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--accent);
+      border-radius: 18px;
+    }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+    h1, h2, h3 { line-height: 1.3; }
+    h1 {
+      max-width: 820px;
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      letter-spacing: -0.04em;
+    }
+    h2 {
+      margin: 56px 0 20px;
+      padding-bottom: 9px;
+      border-bottom: 2px solid var(--line);
+      font-size: 1.8rem;
+    }
+    h3 {
+      margin: 26px 0 8px;
+      font-size: 1.2rem;
+    }
+    p { margin: 12px 0; }
+    .lead {
+      max-width: 860px;
+      margin: 24px 0 0;
+      color: #30415b;
+      font-size: 1.14rem;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface-soft);
+    }
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin: 22px 0 0;
+      padding: 14px 18px;
+      background: #e8eef6;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+    a { color: #1857c9; text-underline-offset: 0.16em; }
+    .callout {
+      margin: 24px 0;
+      padding: 20px 22px;
+      border-left: 5px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 8px;
+    }
+    .callout strong { color: #123d91; }
+    .callout.kit {
+      border-left-color: var(--kit);
+      background: var(--kit-soft);
+    }
+    .callout.warn {
+      border-left-color: var(--warn);
+      background: var(--warn-soft);
+    }
+    .flow-grid, .two-col, .three-col {
+      display: grid;
+      gap: 18px;
+    }
+    .flow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three-col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .panel {
+      padding: 22px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .panel h3 { margin-top: 0; }
+    .panel.pstack { border-top: 4px solid var(--accent); }
+    .panel.kit { border-top: 4px solid var(--kit); }
+    .flow {
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .flow li {
+      position: relative;
+      margin: 0;
+      padding: 9px 0 9px 25px;
+      border-bottom: 1px solid var(--line);
+    }
+    .flow li:last-child { border-bottom: 0; }
+    .flow li::before {
+      position: absolute;
+      top: 15px;
+      left: 0;
+      width: 9px;
+      height: 9px;
+      content: "";
+      background: var(--accent);
+      border-radius: 50%;
+    }
+    .kit .flow li::before { background: var(--kit); }
+    .numbered {
+      counter-reset: item;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .numbered li {
+      position: relative;
+      margin: 0 0 14px;
+      padding: 15px 18px 15px 58px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .numbered li::before {
+      position: absolute;
+      top: 15px;
+      left: 17px;
+      width: 25px;
+      height: 25px;
+      content: counter(item);
+      counter-increment: item;
+      color: #fff;
+      background: var(--accent);
+      border-radius: 50%;
+      font-size: 0.86rem;
+      font-weight: 800;
+      line-height: 25px;
+      text-align: center;
+    }
+    .numbered li strong { display: block; margin-bottom: 3px; }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      color: #293b58;
+      background: #edf3fa;
+      font-weight: 800;
+    }
+    tr:last-child td { border-bottom: 0; }
+    code {
+      padding: 1px 5px;
+      color: #7d1830;
+      background: #fff2f4;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px 18px;
+      color: #dce7f5;
+      background: #162235;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      line-height: 1.65;
+    }
+    .label {
+      display: inline-block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .verdict {
+      padding: 24px;
+      background: #172b4d;
+      border-radius: 12px;
+      color: #f3f7ff;
+    }
+    .verdict h3 { margin-top: 0; color: #fff; }
+    .verdict strong { color: #9fc5ff; }
+    .source-list {
+      margin: 0;
+      padding-left: 22px;
+    }
+    .source-list li { margin: 8px 0; }
+    .footnote {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    @media (max-width: 760px) {
+      main { padding: 14px 12px 48px; }
+      .hero { padding: 30px 22px; }
+      .flow-grid, .two-col, .three-col { grid-template-columns: 1fr; }
+      h2 { margin-top: 40px; font-size: 1.55rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <p class="eyebrow">設計思想の比較分析</p>
+      <h1>pstack と agentic-workflow-foundation-kit</h1>
+      <p class="lead">
+        pstackを中心としたAIワークフローと、agentic-workflow-foundation-kitの設計思想を、
+        類似点・相違点・比較・併用時の境界設計という4つの観点で整理する。
+      </p>
+      <div class="meta">
+        <span class="badge">分析日: 2026-10-09</span>
+        <span class="badge">pstack参照: 0.15.15 / commit df58112</span>
+        <span class="badge">出力: ローカルHTML</span>
+      </div>
+      <nav class="toc" aria-label="目次">
+        <a href="#conclusion">結論</a>
+        <a href="#architecture">全体構造</a>
+        <a href="#similarities">類似点</a>
+        <a href="#differences">相違点</a>
+        <a href="#comparison">比較表</a>
+        <a href="#integration">併用設計</a>
+        <a href="#sources">参照資料</a>
+      </nav>
+    </header>
+
+    <section id="conclusion">
+      <h2>1. 結論</h2>
+      <div class="callout">
+        <strong>両者は競合する同類製品ではない。</strong>
+        pstackは、日々の調査・設計・実装・検証・PR運用を、熟練者の仕事の型として実行する
+        「開発実行レイヤー」である。kitは、AIエージェント基盤を
+        <code>manifest + templates</code> から決定論的に配布・再生成・監査する
+        「基盤生成・統制レイヤー」である。
+      </div>
+      <div class="verdict">
+        <h3>一言で言えば</h3>
+        <p><strong>pstack = 仕事の進め方を標準化する。</strong></p>
+        <p><strong>kit = その仕事の環境・境界・ゲートを再現可能にする。</strong></p>
+        <p>
+          したがって、併用するなら、kitを常時適用される基盤と品質・権限の境界に置き、
+          pstackをプロダクト変更の実行ルーターと検証手順に置く構成が最も自然である。
+        </p>
+      </div>
+      <p class="footnote">
+        ただし、両者にはルーター、品質ゲート、モデル設定、セッション引き継ぎ、
+        Git操作という重複領域がある。ここを二重管理すると、同じ作業に異なる指示が適用される。
+      </p>
+    </section>
+
+    <section id="architecture">
+      <h2>2. 全体構造の違い</h2>
+      <div class="flow-grid">
+        <article class="panel pstack">
+          <span class="label">pstack / 開発実行</span>
+          <h3>依頼から、検証済みの成果物へ</h3>
+          <ol class="flow">
+            <li><strong>/poteto-mode</strong> が依頼の種類と規模から入口を決める。</li>
+            <li><strong>Playbook</strong> が作業の順序とTODOを決める。</li>
+            <li><strong>Principle</strong> が途中の設計・検証・委任の判断を支える。</li>
+            <li><strong>Skill</strong> が調査、設計、検証、文章化などの能力を提供する。</li>
+            <li><strong>Subagent / Panel</strong> が調査・競争・レビューを分離する。</li>
+            <li><strong>実アプリの操作と証拠</strong>を通じて、成果物を検証する。</li>
+            <li><strong>PR / Shipping</strong> まで、検証済みの範囲を運ぶ。</li>
+          </ol>
+        </article>
+        <article class="panel kit">
+          <span class="label">agentic-workflow-foundation-kit / 基盤生成</span>
+          <h3>設計入力から、監査可能な環境へ</h3>
+          <ol class="flow">
+            <li><strong>immutable upstream SoT</strong> を読み取る。</li>
+            <li><strong>seed manifest + templates</strong> を基盤定義として持つ。</li>
+            <li><strong>root manifest</strong> のプロジェクト固有値と契約を重ねる。</li>
+            <li><strong>resolved skill-dir</strong> を一時生成し、入力を解決する。</li>
+            <li><strong>engine</strong> が出力を決定論的に生成する。</li>
+            <li><strong>audit / foundation-gate</strong> が冪等性と必須要件を検査する。</li>
+            <li><strong>AGENTS / Rules / Hooks / Docs / Skills</strong> を各プロジェクトへ展開する。</li>
+          </ol>
+        </article>
+      </div>
+      <p>
+        pstackの主語は「この依頼をどう遂行するか」であり、kitの主語は
+        「どの基盤ファイルを、どの正本から、どの条件で生成するか」である。
+        pstackは実行時の判断品質に強く、kitは環境の再現性と変更管理に強い。
+      </p>
+    </section>
+
+    <section id="similarities">
+      <h2>3. 類似点</h2>
+      <ol class="numbered">
+        <li>
+          <strong>プロンプトだけに依存しない。</strong>
+          <span>
+            pstackはPlaybook・Principle・Skill・検証ハーネスを組み合わせ、
+            kitはmanifest・templates・Rules・Hooks・ゲートを組み合わせる。
+            どちらも、チャット上の一度きりの指示を、再利用可能な構造へ移す。
+          </span>
+        </li>
+        <li>
+          <strong>AIの有限なコンテキストを設計対象にする。</strong>
+          <span>
+            pstackはRouter、索引、必要なleaf Skillだけを読むProgressive Disclosure、
+            サブエージェントへの大きな出力の分離で対応する。kitはDocumentation Navigation、
+            tracker、handoff manifest、Context Budget Hook、snapshotで対応する。
+          </span>
+        </li>
+        <li>
+          <strong>成果物の主張ではなく、証拠を重視する。</strong>
+          <span>
+            pstackは「ビルドが通った」だけで完了にせず、実物・実アプリ・実データを直接確かめる。
+            kitはexit code、audit、ゲート、承認記録、preimage、digestなどを通過条件にする。
+          </span>
+        </li>
+        <li>
+          <strong>判断を構造へ昇格する。</strong>
+          <span>
+            pstackの「Encode Lessons in Structure」は、繰り返す訂正を型・lint・テスト・スクリプトへ移す。
+            kitはGOTCHAS、DECISIONS、Rules、Hooks、Validatorへの昇格パスを持つ。
+          </span>
+        </li>
+        <li>
+          <strong>委任によって主コンテキストを守る。</strong>
+          <span>
+            pstackは新鮮なSubagent、Arena、Swarm、Interrogateを使い、
+            kitはTask subagent、deep-thinkingのA/B分析、workflow workerを使う。
+            独立した視点を作業本体から分離する発想は共通する。
+          </span>
+        </li>
+        <li>
+          <strong>段階的な自律性を採用する。</strong>
+          <span>
+            pstackは可逆な作業は進め、不可逆操作で停止する。kitはAlways / Ask First / Never、
+            explicit plan、PO承認、wrapper、Hookという境界を設ける。
+            自律性を全面許可するのではなく、作業の性質に応じて分けている。
+          </span>
+        </li>
+      </ol>
+    </section>
+
+    <section id="differences">
+      <h2>4. 相違点</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>観点</th>
+              <th>pstack</th>
+              <th>agentic-workflow-foundation-kit</th>
+              <th>設計上の意味</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>主目的</strong></td>
+              <td>開発タスクを、熟練者の型に沿って実行する。</td>
+              <td>エージェント基盤ファイル群を、正本から生成・監査する。</td>
+              <td>前者は作業の品質、後者は環境の品質を主に扱う。</td>
+            </tr>
+            <tr>
+              <td><strong>中心概念</strong></td>
+              <td>Router → Playbook → Principle / Skill → Verification。</td>
+              <td>Upstream SoT → manifest / templates → resolver → engine → audit。</td>
+              <td>pstackは実行グラフ、kitは生成グラフである。</td>
+            </tr>
+            <tr>
+              <td><strong>正本</strong></td>
+              <td>コードベース、pstackのSkill群、必要な記録。計画書は通常一時的。</td>
+              <td>immutable design、seed manifest、templates、root manifest、承認済みtech_contract。</td>
+              <td>kitの正本境界は厳格で、生成物の直接編集をdriftとして扱う。</td>
+            </tr>
+            <tr>
+              <td><strong>検証の対象</strong></td>
+              <td>アプリの挙動、ユーザー経路、性能、PRの実際の影響。</td>
+              <td>生成物の構造、冪等性、契約、ゲート、承認、ファイル所有範囲。</td>
+              <td>pstackはruntime outcome、kitはplatform contractを主に検証する。</td>
+            </tr>
+            <tr>
+              <td><strong>状態管理</strong></td>
+              <td>判断記録、トランスクリプト、PR、作業中の計画を必要に応じて使う。</td>
+              <td>campaign tracker、session handoff、state、artifact envelopeを機械的に管理する。</td>
+              <td>kitの方が永続状態とライフサイクルの規約が重い。</td>
+            </tr>
+            <tr>
+              <td><strong>ルーター</strong></td>
+              <td><code>/poteto-mode</code> が依頼に応じてPlaybookを選ぶ。</td>
+              <td><code>agentic-workflow-foundation</code> とworkflow-orchestratorがフェーズを制御する。</td>
+              <td>併用時に二つのルーターを同じ責務で発火させてはいけない。</td>
+            </tr>
+            <tr>
+              <td><strong>モデル設計</strong></td>
+              <td>役割別モデル、推論予算、Arena / Interrogateのパネル、モデル系統の分散。</td>
+              <td>manifestのworkflow / deep-thinking / requirement-analysis設定。異モデル強制は明示的に非採用。</td>
+              <td>pstackはruntimeのモデル配分に強く、kitは設定と監査の土台に強い。</td>
+            </tr>
+            <tr>
+              <td><strong>強制力</strong></td>
+              <td>Skill本文、TODO、Principle、Custom Modeなどの文脈的・主にAdvisoryな制御。</td>
+              <td>Rules、Hooks、wrapper、exit code、audit、fail-closedな契約。</td>
+              <td>kitはデータ損失・認証・生成driftの境界を決定論的に強制する。</td>
+            </tr>
+            <tr>
+              <td><strong>人間の役割</strong></td>
+              <td>目的と制約を伝え、必要なレビュー点と不可逆操作で判断する。</td>
+              <td>設計次元、contract pin、provisioning、Git履歴、例外を承認記録に残す。</td>
+              <td>pstackは自律実行寄り、kitはPOガバナンス寄りである。</td>
+            </tr>
+            <tr>
+              <td><strong>適用範囲</strong></td>
+              <td>主にCursor / pstackを使うプロジェクトの開発運用。</td>
+              <td>Cursorを中心に、AGENTS / CLAUDE / Codex等を含むプロジェクト基盤の配布。</td>
+              <td>kitは複数リポジトリへの横展開を主眼にする。</td>
+            </tr>
+            <tr>
+              <td><strong>リスクの捉え方</strong></td>
+              <td>実装の誤り、代理指標への依存、確証バイアス、検証漏れ。</td>
+              <td>drift、未承認変更、危険なGit操作、secret漏洩、契約不整合。</td>
+              <td>前者は成果物リスク、後者は統制・供給網リスクである。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="comparison">
+      <h2>5. 比較評価</h2>
+      <div class="two-col">
+        <article class="panel">
+          <h3>pstackが優位な領域</h3>
+          <ul>
+            <li>不具合、性能、機能、リファクタリングなど、依頼の種類に応じた実行手順。</li>
+            <li>実アプリを操作し、スクリーンショット、動画、トレース、実データを証拠にする検証。</li>
+            <li>設計案の競争、異なるモデルによるレビュー、サブエージェントの役割分担。</li>
+            <li>一つの変更を小さく検証可能なPRへ分解する開発実務。</li>
+            <li>コードを書くエージェントの判断基準と、返答・コメントの品質。</li>
+          </ul>
+        </article>
+        <article class="panel">
+          <h3>kitが優位な領域</h3>
+          <ul>
+            <li>複数リポジトリへ同じ基盤を展開する再現性。</li>
+            <li>正本、生成物、overlay、contractの境界を保つ変更管理。</li>
+            <li>生成drift、危険なGit操作、認証境界、承認不足のdeterministicな検出。</li>
+            <li>セッション、campaign、handoff、worker artifactの機械的なライフサイクル。</li>
+            <li>技術スタック固有のquality gateを承認済みcontractから投影する仕組み。</li>
+          </ul>
+        </article>
+      </div>
+      <div class="callout kit">
+        <strong>重要な補足。</strong>
+        kit自身はBASの重い機構を全面採用していない。manifestの
+        <code>accd_axes</code> では、YAML正本＋Markdown生成、Finding Code 79種、
+        Deterministic Guardの数値判定、engine / model resolverなどを非採用と明記し、
+        軽量なゲートと検査IDへ縮約している。したがって、
+        「kitはBASの全機能を実装したもの」と読むのは正確ではない。
+      </div>
+      <h3>設計思想の重心</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>重心</th>
+              <th>pstack</th>
+              <th>kit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>問い</td>
+              <td>この仕事を、どの順序で、どの証拠まで取れば任せられるか。</td>
+              <td>この基盤を、どの正本から、どの承認と監査を経て再現するか。</td>
+            </tr>
+            <tr>
+              <td>最適化対象</td>
+              <td>開発者のスループットと成果物の信頼性。</td>
+              <td>環境の一貫性、変更の追跡性、境界違反の検出。</td>
+            </tr>
+            <tr>
+              <td>失敗時の反応</td>
+              <td>原因を再現し、実物で確かめ、最小修正を再実行する。</td>
+              <td>該当フェーズで止まり、原因・影響・推奨対応を報告する。</td>
+            </tr>
+            <tr>
+              <td>理想像</td>
+              <td>人間がボトルネックにならず、複数エージェントが検証済みPRを運ぶ。</td>
+              <td>どのプロジェクトでも、同じ設計境界と監査可能な基盤を再構築できる。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="integration">
+      <h2>6. 併用する場合の推奨境界</h2>
+      <div class="callout warn">
+        <strong>最も大きなリスクは、両者を二つの「総合ルーター」として同時に使うこと。</strong>
+        同じ依頼をpstackのPlaybookとkitのworkflow-orchestratorが別々に解釈すると、
+        手順、完了条件、承認点、記録場所が競合する。
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>境界</th>
+              <th>推奨する主担当</th>
+              <th>具体的な運用</th>
+              <th>避けること</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>日々の開発タスク</strong></td>
+              <td>pstack</td>
+              <td><code>/poteto-mode</code> がBug fix / Feature / Refactoring等を選ぶ。検証スキルで実アプリを確認する。</td>
+              <td>同じ依頼をworkflow-orchestratorでもう一度分解する。</td>
+            </tr>
+            <tr>
+              <td><strong>正式なチケット運用</strong></td>
+              <td>kit</td>
+              <td>6段階workflow、report、worker envelope、tracker、archive gateをキャンペーンの外枠にする。</td>
+              <td>pstackの一時計画書をkitの永続SoTとして二重管理する。</td>
+            </tr>
+            <tr>
+              <td><strong>プロジェクトの実挙動</strong></td>
+              <td>pstackの検証Skill</td>
+              <td>Feature Map、control CLI、ライブ確認、スクリーンショットやトレースを用意する。</td>
+              <td>kitのfoundation self-checkだけでアプリの正しさを証明したとみなす。</td>
+            </tr>
+            <tr>
+              <td><strong>基盤ファイル</strong></td>
+              <td>kit</td>
+              <td>AGENTS、Rules、Hooks、Meta docs、quality gateはmanifest / templates経由で再生成する。</td>
+              <td>生成されたAGENTSやHookをpstackの作業中に直接編集する。</td>
+            </tr>
+            <tr>
+              <td><strong>モデル選択</strong></td>
+              <td>用途別に一つのSoTを決める</td>
+              <td>pstackのrole modelを使うか、kitのworkflow configを使うかをタスク種別ごとに明示する。</td>
+              <td>pstackのalwaysApply ruleとkitのmodel configを無条件に重ねる。</td>
+            </tr>
+            <tr>
+              <td><strong>GitHub / Git操作</strong></td>
+              <td>kitの安全境界</td>
+              <td>選択providerのsafe wrapper、Hook、Ask First、PR gateを唯一の実行経路にする。</td>
+              <td>pstackのAutopilot-fullやShippingから、kitのwrapperと承認を迂回してmergeする。</td>
+            </tr>
+            <tr>
+              <td><strong>引き継ぎ</strong></td>
+              <td>kitのtracker / handoff</td>
+              <td>pstackの判断・証拠を、巨大ログやtranscript linkではなく要約とartifactとしてtrackerへ反映する。</td>
+              <td>pstackの履歴・kitのhandoff・チャットだけの三重管理を作る。</td>
+            </tr>
+            <tr>
+              <td><strong>品質の出口</strong></td>
+              <td>二段構え</td>
+              <td>pstackで実挙動を検証し、kitでコード・契約・完了条件・承認・差分境界を検証する。</td>
+              <td>片方のPASSを、もう片方の責務のPASSとして読み替える。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>推奨する実行モデル</h3>
+      <pre>キャンペーンの入口
+  kit: requirement / report / approval / tracker を確定
+      ↓
+実装・調査の実行
+  pstack: /poteto-mode → Playbook → Skill / Principle → live verification
+      ↓
+証拠の集約
+  pstack: 実挙動の証拠、判断、PR結果
+  kit: worker envelope、tracker、gate結果、承認記録
+      ↓
+出口
+  kit: code gate / review gate / archive gate
+  pstack: Shipping相当の実物確認
+      ↓
+再利用
+  kit: GOTCHAS / DECISIONS / manifest・templateの改善
+  pstack: reflect / correct / verification skillの保守</pre>
+    </section>
+
+    <section id="recommendation">
+      <h2>7. 最終評価</h2>
+      <div class="three-col">
+        <article class="panel">
+          <span class="label">評価A</span>
+          <h3>同じ方向を向いている</h3>
+          <p>
+            両者とも、AIの記憶・判断・検証を暗黙の会話から取り出し、
+            ファイル、手順、道具、ゲートへ移す。信頼の対象を「AIの自己申告」から
+            「証拠付き成果物」へ移す思想は一致している。
+          </p>
+        </article>
+        <article class="panel">
+          <span class="label">評価B</span>
+          <h3>異なる問題を解いている</h3>
+          <p>
+            pstackは作業の遂行品質を、kitは基盤の供給・統制品質を中心に最適化する。
+            pstackだけでは環境の再現と権限境界が弱くなりやすく、kitだけでは
+            アプリの実挙動を検証する専門手順が不足しやすい。
+          </p>
+        </article>
+        <article class="panel">
+          <span class="label">評価C</span>
+          <h3>最適解は階層化である</h3>
+          <p>
+            kitを「基盤と出口の契約」、pstackを「プロダクト作業の実行方式」、
+            検証Skillを「プロジェクト固有の実物操作」として分離する。
+            そのうえでルーター、モデル、Git、記録のSoTを一つずつ決める。
+          </p>
+        </article>
+      </div>
+      <div class="callout">
+        <strong>実務上の推奨。</strong>
+        まずkitで安全な基盤・tracker・quality gate・provider境界を生成する。
+        次にpstackの検証Skillをプロジェクトへ追加し、Feature Mapと実アプリ操作を整備する。
+        最後に、pstackのPlaybookごとの完了証拠をkitのworkflow gate / artifactへ接続する。
+        この順序なら、環境の再現性と開発実行の速度を同時に高められる。
+      </div>
+    </section>
+
+    <section id="sources">
+      <h2>8. 参照資料と分析範囲</h2>
+      <p>
+        pstackは、指定された全文Markdownと関連章を中心に確認した。kitは、
+        指定されたローカルリポジトリのREADME、統一設計書、BAS設計書、
+        foundation / engineのSKILL、manifest、QUALITY_GATE、AGENT_RUNBOOK、
+        CONTEXT_BUDGETを確認した。実行環境での動作検証や、未提示の実装ファイルの
+        全件監査はこの比較の対象外である。
+      </p>
+      <ul class="source-list">
+        <li>
+          pstack全文:
+          <code>agent-articles/books/【Cursor-pstack】.../全文.md</code>
+          （書中の対象バージョン: 0.15.15、commit <code>df58112</code>）
+        </li>
+        <li>
+          pstackの役割整理:
+          <a href="../agent-articles/books/【Cursor-pstack】AIエージェントに開発を任せる環境をつくる-―月2,500件のPRを支えた開発基盤とは？/chapters/08-第2部-pstackとは何か.md">第2部 pstackとは何か</a>、
+          <a href="../agent-articles/books/【Cursor-pstack】AIエージェントに開発を任せる環境をつくる-―月2,500件のPRを支えた開発基盤とは？/chapters/13-第3部-Playbookで作業を進める.md">第3部 Playbook</a>、
+          <a href="../agent-articles/books/【Cursor-pstack】AIエージェントに開発を任せる環境をつくる-―月2,500件のPRを支えた開発基盤とは？/chapters/21-第4部-Principleがエージェントの判断を支える.md">第4部 Principle</a>、
+          <a href="../agent-articles/books/【Cursor-pstack】AIエージェントに開発を任せる環境をつくる-―月2,500件のPRを支えた開発基盤とは？/chapters/27-第5部-Skillで仕事の能力を広げる.md">第5部 Skill</a>
+        </li>
+        <li>
+          pstackの実践:
+          <a href="../agent-articles/books/【Cursor-pstack】AIエージェントに開発を任せる環境をつくる-―月2,500件のPRを支えた開発基盤とは？/chapters/44-第38章-poteto-mode-―-pstackのRouter.md">第38章 Router</a>、
+          <a href="../agent-articles/books/【Cursor-pstack】AIエージェントに開発を任せる環境をつくる-―月2,500件のPRを支えた開発基盤とは？/chapters/46-第39章-ガイド1：検証スキルから始める-―-自分のアプリを動かして確かめる.md">第39章 検証スキル</a>、
+          <a href="../agent-articles/books/【Cursor-pstack】AIエージェントに開発を任せる環境をつくる-―月2,500件のPRを支えた開発基盤とは？/chapters/49-第42章-ガイド2：設計を見直し、実行できる計画に変える.md">第42章 計画</a>
+        </li>
+        <li>
+          kit:
+          <code>/Users/ryuichi.tanaka/workspace/agentic-workflow-foundation-kit/README.md</code>、
+          <code>.cursor/docs/AI_AGENT_UNIFIED_DESIGN.md</code>、
+          <code>.cursor/docs/AI_BUSINESS_AGENT_SUITE.md</code>、
+          <code>.cursor/skills/agentic-workflow-foundation/SKILL.md</code>、
+          <code>.cursor/skills/agentic-workflow-engine/SKILL.md</code>、
+          <code>manifest.yaml</code>、
+          <code>docs/QUALITY_GATE.md</code>、
+          <code>docs/AGENT_RUNBOOK.md</code>、
+          <code>docs/CONTEXT_BUDGET.md</code>
+        </li>
+      </ul>
+      <p class="footnote">
+        このHTMLは比較結果を再利用しやすいよう、結論、設計構造、観点別比較、
+        併用時の境界、参照資料を一つのファイルにまとめたもの。
+      </p>
+    </section>
+  </main>
+</body>
+</html>
