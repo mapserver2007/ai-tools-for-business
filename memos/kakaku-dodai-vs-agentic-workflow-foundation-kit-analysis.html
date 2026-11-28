@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="価格.comのDODAIプロジェクト（AI駆動の全面刷新）の振り返りと、agentic-workflow-foundation-kitの設計思想を、類似点・相違点・比較・示唆の観点から分析したレポート">
+  <title>価格.com DODAI の振り返りと agentic-workflow-foundation-kit の設計思想比較</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #5d6b82;
+      --line: #d8e0eb;
+      --surface: #ffffff;
+      --surface-soft: #f5f8fc;
+      --accent: #2563eb;
+      --accent-soft: #eaf2ff;
+      --kit: #0f766e;
+      --kit-soft: #e8f7f4;
+      --warn: #a16207;
+      --warn-soft: #fff7df;
+      --danger: #b42318;
+      --danger-soft: #fff0ed;
+      font-family: -apple-system, BlinkMacSystemFont, "Avenir Next",
+        "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+      color: var(--ink);
+      background: #eef3f8;
+      line-height: 1.75;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #eef3f8;
+    }
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 22px 80px;
+    }
+    .hero {
+      padding: 46px 46px 40px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--accent);
+      border-radius: 18px;
+    }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+    h1, h2, h3 { line-height: 1.3; }
+    h1 {
+      max-width: 880px;
+      margin: 0;
+      font-size: clamp(1.9rem, 3.6vw, 3.1rem);
+      letter-spacing: -0.04em;
+    }
+    h2 {
+      margin: 56px 0 20px;
+      padding-bottom: 9px;
+      border-bottom: 2px solid var(--line);
+      font-size: 1.8rem;
+    }
+    h3 {
+      margin: 26px 0 8px;
+      font-size: 1.2rem;
+    }
+    p { margin: 12px 0; }
+    .lead {
+      max-width: 860px;
+      margin: 24px 0 0;
+      color: #30415b;
+      font-size: 1.14rem;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface-soft);
+    }
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin: 22px 0 0;
+      padding: 14px 18px;
+      background: #e8eef6;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+    a { color: #1857c9; text-underline-offset: 0.16em; }
+    .callout {
+      margin: 24px 0;
+      padding: 20px 22px;
+      border-left: 5px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 8px;
+    }
+    .callout strong { color: #123d91; }
+    .callout.kit {
+      border-left-color: var(--kit);
+      background: var(--kit-soft);
+    }
+    .callout.kit strong { color: #0b5750; }
+    .callout.warn {
+      border-left-color: var(--warn);
+      background: var(--warn-soft);
+    }
+    .callout.warn strong { color: var(--warn); }
+    .flow-grid, .two-col, .three-col {
+      display: grid;
+      gap: 18px;
+    }
+    .flow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three-col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .panel {
+      padding: 22px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .panel h3 { margin-top: 0; }
+    .panel.art { border-top: 4px solid var(--accent); }
+    .panel.kit { border-top: 4px solid var(--kit); }
+    .flow {
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .flow li {
+      position: relative;
+      margin: 0;
+      padding: 9px 0 9px 25px;
+      border-bottom: 1px solid var(--line);
+    }
+    .flow li:last-child { border-bottom: 0; }
+    .flow li::before {
+      position: absolute;
+      top: 15px;
+      left: 0;
+      width: 9px;
+      height: 9px;
+      content: "";
+      background: var(--accent);
+      border-radius: 50%;
+    }
+    .kit .flow li::before { background: var(--kit); }
+    .numbered {
+      counter-reset: item;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .numbered li {
+      position: relative;
+      margin: 0 0 14px;
+      padding: 15px 18px 15px 58px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .numbered li::before {
+      position: absolute;
+      top: 15px;
+      left: 17px;
+      width: 25px;
+      height: 25px;
+      content: counter(item);
+      counter-increment: item;
+      color: #fff;
+      background: var(--accent);
+      border-radius: 50%;
+      font-size: 0.86rem;
+      font-weight: 800;
+      line-height: 25px;
+      text-align: center;
+    }
+    .numbered li strong { display: block; margin-bottom: 3px; }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      color: #293b58;
+      background: #edf3fa;
+      font-weight: 800;
+    }
+    tr:last-child td { border-bottom: 0; }
+    code {
+      padding: 1px 5px;
+      color: #7d1830;
+      background: #fff2f4;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px 18px;
+      color: #dce7f5;
+      background: #162235;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      line-height: 1.65;
+    }
+    .label {
+      display: inline-block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .verdict {
+      padding: 24px;
+      background: #172b4d;
+      border-radius: 12px;
+      color: #f3f7ff;
+    }
+    .verdict h3 { margin-top: 0; color: #fff; }
+    .verdict strong { color: #9fc5ff; }
+    .source-list {
+      margin: 0;
+      padding-left: 22px;
+    }
+    .source-list li { margin: 8px 0; }
+    .footnote {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .keep { color: var(--kit); font-weight: 800; }
+    .drop { color: var(--danger); font-weight: 800; }
+    .change { color: var(--warn); font-weight: 800; }
+    @media (max-width: 760px) {
+      main { padding: 14px 12px 48px; }
+      .hero { padding: 30px 22px; }
+      .flow-grid, .two-col, .three-col { grid-template-columns: 1fr; }
+      h2 { margin-top: 40px; font-size: 1.55rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <p class="eyebrow">設計思想の比較分析</p>
+      <h1>価格.com DODAI の振り返りと agentic-workflow-foundation-kit</h1>
+      <p class="lead">
+        約960万行のレガシーをAIで全面刷新する「DODAIプロジェクト」の半年間の実践報告（ハーネスの厚み、外部評価、技術選定）と、
+        agentic-workflow-foundation-kit の設計思想を、類似点・相違点・比較・kitへの示唆の4つの観点で整理する。
+      </p>
+      <div class="meta">
+        <span class="badge">分析日: 2026-11-28</span>
+        <span class="badge">記事: アーキテクチャConference 2026（2026-11-26登壇 / 全41スライド）</span>
+        <span class="badge">kit参照: commit f4b938c（2026-11-28）</span>
+        <span class="badge">出力: ローカルHTML</span>
+      </div>
+      <nav class="toc" aria-label="目次">
+        <a href="#conclusion">結論</a>
+        <a href="#architecture">全体構造</a>
+        <a href="#similarities">類似点</a>
+        <a href="#differences">相違点</a>
+        <a href="#comparison">比較表</a>
+        <a href="#lessons">kitへの示唆</a>
+        <a href="#recommendation">最終評価</a>
+        <a href="#sources">参照資料</a>
+      </nav>
+    </header>
+
+    <section id="conclusion">
+      <h2>1. 結論</h2>
+      <div class="callout">
+        <strong>両者は同じ層の比較対象ではない。</strong>
+        記事は、特定の巨大プロジェクト（DODAI）の中で、AIワークフロー（ハーネス）を
+        <em>どこまで厚くし、どこまで薄くできるか</em>を、品質・時間・費用で測った「実証報告」である。
+        kitは、AIエージェント基盤ファイルを <code>manifest + templates</code> から決定論的に生成・監査する
+        「汎用の基盤生成・統制レイヤー」である。
+        ただし、記事が「厚くなりすぎた」と反省したワークフロー型ハーネスと、kitが持つ6段階workflow・多数のゲート・Hookは、
+        <strong>設計の性格がかなり近い</strong>。したがって記事は、kitにとって「自分の厚みを測り直す物差し」として読める。
+      </div>
+      <div class="verdict">
+        <h3>一言で言えば</h3>
+        <p><strong>記事 = 厚いワークフローより、外から測る評価と薄いハーネスの方が良かった、という一件の実測。</strong></p>
+        <p><strong>kit = 手順・境界・ゲートを再現可能な基盤として配る仕組み。内部の手順が厚い側に寄っている。</strong></p>
+        <p>
+          記事の示唆をkitへ取り込むなら、基盤の再現性・Git安全境界・承認記録は維持したまま、
+          完了判定に「作る側から見えない外部評価」を足し、モデルが変わるたびに各工程が今も必要かを測り直す仕組みを持たせる形が自然である。
+        </p>
+      </div>
+      <div class="callout warn">
+        <strong>読み替えの注意。</strong>
+        記事の結論「薄いハーネスで成立した」は、<em>現行システムが正解（オラクル）になるリプレイス</em>で、
+        <em>1システム・各1回の実行</em>から得た結果である。記事自身が、規模や種類の違う対象で同じになるかは未検証としている。
+        要求を人が決める通常の機能開発を対象にするkitへ、そのまま当てはめてはいけない。
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2>2. 全体構造の違い</h2>
+      <div class="flow-grid">
+        <article class="panel art">
+          <span class="label">記事 / DODAI のAIワークフロー</span>
+          <h3>現行システムから、新システムを作り直す</h3>
+          <ol class="flow">
+            <li><strong>5フェーズ</strong>（現行分析 → アーキテクチャ設計 → 詳細設計 → 実装 → 受入テスト）で進める。</li>
+            <li><strong>Orchestrator → Step Group → Sub Agent</strong> の3層構成（当初71体、現在110体）。</li>
+            <li><strong>仕様書</strong>を中間成果物にして、テストと実装を作る。</li>
+            <li><strong>工程ごとのQA・監査</strong>と、完了判定ゲート、E2E自律改善ループで品質を担保する。</li>
+            <li>生成物を<strong>人がエージェントと対話して仕上げ</strong>、本番へ載せる。</li>
+            <li>対案として、目標・制約・完了条件だけを渡す<strong>自律エージェント型</strong>（実装役＋評価役の2体）を、外部評価で比較した。</li>
+          </ol>
+        </article>
+        <article class="panel kit">
+          <span class="label">agentic-workflow-foundation-kit / 基盤生成</span>
+          <h3>設計入力から、監査可能な環境へ</h3>
+          <ol class="flow">
+            <li><strong>immutable upstream SoT</strong>（統一設計書）を読み取る。</li>
+            <li><strong>seed manifest + templates</strong> を基盤定義として持つ。</li>
+            <li><strong>root manifest</strong> と承認済み <code>tech_contract</code> を重ねる。</li>
+            <li><strong>engine</strong> が生成物をバイト一致で再現し、audit が冪等性を検査する。</li>
+            <li>生成先に <strong>AGENTS / Rules / Hooks / Docs / 14種のスキル雛形</strong>を展開する。</li>
+            <li>生成先では<strong>6段階workflow</strong>（要求分析 → レポート → 実装 → テスト → PRレビュー → 完了）を、exit codeベースのゲートで運ぶ。</li>
+          </ol>
+        </article>
+      </div>
+      <p>
+        記事の主語は「このプロジェクトの移行を、どの手順とどの評価で最も安く確実に終えるか」であり、
+        kitの主語は「どの基盤ファイルを、どの正本から、どの条件で生成するか」である。
+        記事は一つの現場の実測、kitは多数の現場へ配る共通基盤という違いがある。
+        一方で、kitが生成先で動かす6段階workflowは、記事の「ワークフロー型」とほぼ同じ種類の仕組みである。
+      </p>
+    </section>
+
+    <section id="similarities">
+      <h2>3. 類似点</h2>
+      <ol class="numbered">
+        <li>
+          <strong>プロンプトだけに頼らず、構造・スクリプト・ゲートで品質を担保する。</strong>
+          <span>
+            記事は、プロンプト約12万行・スクリプト約200本・エージェント110体まで積み上げたWFを運用してきた。
+            kitは、manifest・templates・Rules・Hooks・<code>workflow-gate.sh</code> 配下の十数本のゲートで同じ方向を取る。
+            どちらも、AIの自己申告ではなく、手続きとスクリプトで品質を支える。
+          </span>
+        </li>
+        <li>
+          <strong>機械判定のゲートは、モデルに依らず効くものとして残す。</strong>
+          <span>
+            記事は、5つの対策のうち「完了判定ゲート（機械判定）」を唯一そのまま残すと判断した。
+            kitはexit code（0 / 1 / 2）で通過を決める原則を置き、G-GEN / G-BUILD / G-LINT / G-TEST と各境界ゲートを機械検査にしている。
+          </span>
+        </li>
+        <li>
+          <strong>人の判断が必要な点を「決める人」に集める。</strong>
+          <span>
+            記事は、WF型で人が担う「不合格の裁定」を、自律型では「環境の不具合と想定外の止まり方」だけに絞る。
+            kitは、PO承認、Ask First、例外承認記録で人の判断点を限定する。どちらも、人を作業の流れの外へ出す設計である。
+          </span>
+        </li>
+        <li>
+          <strong>作る役と確かめる役を分ける。</strong>
+          <span>
+            記事は、実装役と、評価基準を実装役に見せない評価役を分離した。
+            kitは、deep-thinkingでA/Bの別プロセス・別モデル分析とC統合裁定を行い、
+            workflowでもStep別のworker・レビューを分ける。独立した視点を作業本体から離す発想は共通する。
+          </span>
+        </li>
+        <li>
+          <strong>モデル選択を固定の前提にしない。</strong>
+          <span>
+            記事は、モデルとハーネスを一体の設計対象として更新すると結論した。
+            kitは、ステップ別・分析役別のモデルを <code>config.yaml</code> に外出しし、
+            <code>model_unavailable: ABORT</code> で、指定モデルが使えない状態を黙って通さない。
+          </span>
+        </li>
+        <li>
+          <strong>技術の切り替えやすさを、言語に依らない外部インターフェースで支える。</strong>
+          <span>
+            記事は、切り替えやすさを支えるものとして「少ない依存と、実装の言語に依らない外部からの検証」を挙げる。
+            kitは、品質ゲートの backend を承認済み <code>tech_contract</code> のargvとして外部契約にし、
+            技術スタックが変わっても <code>bin/quality-gate</code> の呼び出し方を変えない。
+          </span>
+        </li>
+        <li>
+          <strong>ハーネスを「引き算」する取り組みを実際に行っている。</strong>
+          <span>
+            記事は、人が足し続けたハーネスを薄くする挑戦に踏み切った。
+            kitのリポジトリにも、死蔵キー、幽霊分岐、重複テストを削る「kit 段階的スリム化」の計画と、
+            それを検査する <code>agent-kaizen</code>（manifest→生成物チェーンの整合性検査）がある。
+          </span>
+        </li>
+      </ol>
+    </section>
+
+    <section id="differences">
+      <h2>4. 相違点</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>観点</th>
+              <th>記事（DODAI）</th>
+              <th>agentic-workflow-foundation-kit</th>
+              <th>設計上の意味</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>性格</strong></td>
+              <td>一つのプロジェクトの実証報告。仮説を立て、品質・時間・費用で測り、結論を出す。</td>
+              <td>多数のプロジェクトへ配る汎用基盤。設計書と契約に基づいて再現する。</td>
+              <td>記事は「測った結果」、kitは「配る仕組み」。比較の軸は同じ層にない。</td>
+            </tr>
+            <tr>
+              <td><strong>タスクの正解（オラクル）</strong></td>
+              <td>現行システムが正解。ふるまいを現行と比較すれば合否が決まる。</td>
+              <td>正解は人の要求。要求分析・受入条件（AC-NNN）・テストで、正解を作る側から定義する。</td>
+              <td>記事の「仕様書は不要だった」は、正解が既存コードにある場合の話である。</td>
+            </tr>
+            <tr>
+              <td><strong>品質の評価</strong></td>
+              <td>内部評価（WF内のE2E 98.8%）と外部評価（隠した基準で採点、32/65）を分けて測り、落差を主要な論点にした。</td>
+              <td>レポート・envelope・完了チェック・コードゲートを、同じworkflowの中で機械検査する。評価基準は実装役から見える。</td>
+              <td>kitの検査は主に内部評価の側にある。作る側から見えない評価は標準構成にない。</td>
+            </tr>
+            <tr>
+              <td><strong>ハーネスの方向</strong></td>
+              <td>厚くなりすぎたことをコスト・時間の問題として測り、引き算へ転じた。</td>
+              <td>厚い手続き（6段階×ゲート×envelope×Hook）を前提に、再現性と統制を取る。</td>
+              <td>記事は「薄くする」圧力を実測で受け、kitは「厚くても再現・監査できる」側を取っている。</td>
+            </tr>
+            <tr>
+              <td><strong>強制力</strong></td>
+              <td>評価役の基準の非公開、提出回数の上限、遵守事項（評価の中身を見に行ったか）の記録。</td>
+              <td>Rules・Hooks・wrapper・fail-closedな契約。Git不可逆操作、認証情報、生成物の直接編集を決定論的に拒否する。</td>
+              <td>記事の強制は評価の独立性、kitの強制は操作と変更の境界に向いている。</td>
+            </tr>
+            <tr>
+              <td><strong>状態管理</strong></td>
+              <td>記事から確認できる範囲では、工程ごとの成果物と人が仕上げたコミット。永続状態の規約は主題ではない。</td>
+              <td>campaign tracker、session handoff、Context Budget Hook、step envelopeを機械的に管理する。</td>
+              <td>kitはセッションをまたぐ状態管理が重い。記事は規模の大きい一括実行に重心がある。</td>
+            </tr>
+            <tr>
+              <td><strong>モデルの扱い</strong></td>
+              <td>モデル更新のたびに全量で測り直し、Opus 5.5では費用が約1.4〜2倍になり切り戻した。</td>
+              <td>seedの <code>config.yaml</code> で役割別モデルを持つ。更新時の再評価手順は標準では持たない（確認した範囲）。</td>
+              <td>記事は「モデル更新＝ハーネスの再評価イベント」と捉える。kitの設定はまだ静的である。</td>
+            </tr>
+            <tr>
+              <td><strong>技術選定</strong></td>
+              <td>人が読む前提の選定軸から、AIのワークフロー体験と非機能要件へ移すべきと振り返る。選定理由の定期検証を求める。</td>
+              <td>技術ブループリントを <code>tech_contract</code> として承認・pinし、ゲートと生成物へ投影する。</td>
+              <td>kitは選定を固定して再現性を得る。記事は選定を変わるものとして扱う。変更を承認フローに乗せる設計が必要になる。</td>
+            </tr>
+            <tr>
+              <td><strong>適用範囲</strong></td>
+              <td>価格.comの刷新（約90リリース単位、URL 3,723件）。</td>
+              <td>Cursorを中心に、AGENTS / CLAUDE / Codex等を含む複数リポジトリへの基盤配布。</td>
+              <td>kitは横展開が主眼。記事の知見は、対象の性質を確かめてから取り込む必要がある。</td>
+            </tr>
+            <tr>
+              <td><strong>リスクの捉え方</strong></td>
+              <td>過剰検証、サンクコスト、「足す」は安全に見え「外す」は怖いという力学、内部評価の見かけの高さ。</td>
+              <td>drift、未承認変更、危険なGit操作、secret漏洩、契約不整合。</td>
+              <td>記事は「効果の測り方」のリスク、kitは「統制と供給網」のリスクを扱う。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="comparison">
+      <h2>5. 比較評価</h2>
+
+      <h3>記事の実測結果（同一対象・各1回）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>指標</th>
+              <th>ワークフロー型（Opus 4.6ベース）</th>
+              <th>自律エージェント型（Opus 5.5）</th>
+              <th>自律エージェント型（Opus 4.6）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>内部評価（WF内E2E）</td>
+              <td>514/520（98.8%）</td>
+              <td>外の評価のみ</td>
+              <td>外の評価のみ</td>
+            </tr>
+            <tr>
+              <td>外部評価（ふるまい）</td>
+              <td>32/65</td>
+              <td>65/65</td>
+              <td>評価できず（DB接続不可）</td>
+            </tr>
+            <tr>
+              <td>エージェントの稼働時間</td>
+              <td>約66時間</td>
+              <td>約3時間56分</td>
+              <td>約2時間25分</td>
+            </tr>
+            <tr>
+              <td>API費用（概算）</td>
+              <td>約$2,123</td>
+              <td>約$196</td>
+              <td>約$155</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="footnote">
+        対象は社内向け管理システム1つ（19ページ・URL 21件）。記事の数値をそのまま転記している。
+        一般化できるかは、記事自身が「まだ分からないこと」として挙げている。
+      </p>
+
+      <div class="two-col">
+        <article class="panel art">
+          <h3>記事が優位な領域</h3>
+          <ul>
+            <li>ハーネスの厚みを、品質・時間・費用の実測で評価する方法。</li>
+            <li>内部評価と外部評価の落差（98.8% と 49.2%）を示した、評価の独立性の議論。</li>
+            <li>モデル更新でハーネスが足枷になる現象（過剰検証）の観察。</li>
+            <li>進行中のプロジェクトで「外せなくなる力学」と、それを崩す4つの実践。</li>
+            <li>人がコードを読まなくなったときの技術選定の再評価。</li>
+          </ul>
+        </article>
+        <article class="panel kit">
+          <h3>kitが優位な領域</h3>
+          <ul>
+            <li>複数リポジトリへ同じ基盤を展開する再現性と冪等性。</li>
+            <li>正本・生成物・contractの境界を保つ変更管理と、drift検出。</li>
+            <li>Git不可逆操作・認証情報・secretの決定論的な拒否。</li>
+            <li>campaign / session / handoff / envelope による、セッションをまたぐ状態管理。</li>
+            <li>承認済み <code>tech_contract</code> から品質ゲートと生成物へ投影する仕組み。</li>
+          </ul>
+        </article>
+      </div>
+
+      <h3>記事の「5つの対策」の棚卸しを、kitの対応物に当てる</h3>
+      <p>
+        記事は、6月時点の5つの対策を、Opus 5.5への切り替えを機に「外す／残す／変えて残す」で判定した。
+        kitの対応する仕組みを並べると、どこが記事の「外した」側に近いかが見える。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>失敗パターン</th>
+              <th>記事の6月の対策 → 11月の判断</th>
+              <th>kitの対応物</th>
+              <th>読み取れること</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Context Rot / Lossy Compaction</td>
+              <td>3層エージェント構造 → <span class="drop">外す</span>（今回の規模では細切れの分業が不要）</td>
+              <td>step envelope、Step別worker dispatch、Context Budget Hook、session handoff</td>
+              <td>kitはコンテキスト管理を手厚く持つ。記事の判断は「規模とモデル次第で不要になる」例であり、kitでも要否を測る対象になる。</td>
+            </tr>
+            <tr>
+              <td>Shallow Plans</td>
+              <td>構造化された仕様書 → <span class="drop">外す</span>（現行システムが正本）</td>
+              <td>要求正規化、3段階ガード、レポート必須10セクション、AC-NNN</td>
+              <td>kitの計画系は、正解が人の要求にある前提で有効。リプレイス型ではオラクルが既存コードのため、同じ重さは不要になりうる。</td>
+            </tr>
+            <tr>
+              <td>Premature Completion</td>
+              <td>工程単位の独立レビュー → <span class="drop">外す</span>（5.5では過剰検証とコスト増）</td>
+              <td>Step別の完了チェック、review-start gate、agent-code-review、deep-thinking</td>
+              <td>kitの工程ごとの確認も、モデルが変われば過剰検証になる可能性がある。測るまでは判断できない。</td>
+            </tr>
+            <tr>
+              <td>Generous Self-evaluation</td>
+              <td>完了判定ゲート（機械判定） → <span class="keep">残す</span></td>
+              <td>exit codeゲート（G-GEN / BUILD / LINT / TEST、各境界ゲート）</td>
+              <td>最も一致する点。機械で判定する品質検査はモデルに依らず効くという判断は、kitの原則と同じ。</td>
+            </tr>
+            <tr>
+              <td>Generous Self-evaluation</td>
+              <td>E2E自律改善ループ → <span class="change">変えて残す</span>（評価基準を非公開にして独立性を強化）</td>
+              <td>Advisoryループ（exit 1 → 修正 → 再実行）、deep-thinkingのA/B分離</td>
+              <td>kitのループは、ゲートの基準が修正する側に見える。基準を隠す外部評価は標準構成にない。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout kit">
+        <strong>重要な補足。</strong>
+        kitのStep④の「完了チェック」は、レポート上の完了を示す3項目（<code>G-TEST-COMP-001/002/003</code>）の記入を検査する。
+        ただしその前段で、profileに応じたコードゲート（実テスト・lint・build）が実行され、exit 0 が要件になっている。
+        したがって「チェックボックスだけを見ている」わけではない。
+        記事の論点は、コードゲートに使うテストの<em>出どころ</em>、つまり実装と同じ仕様・ACから作ったテストが、仕様の外の差を拾えるかどうかにある。
+      </div>
+
+      <h3>設計思想の重心</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>重心</th>
+              <th>記事</th>
+              <th>kit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>問い</td>
+              <td>このハーネスは、今のモデルで本当に必要か。外から測って、足すより外す方が良くないか。</td>
+              <td>この基盤を、どの正本から、どの承認と監査を経て、別のプロジェクトでも再現するか。</td>
+            </tr>
+            <tr>
+              <td>最適化対象</td>
+              <td>品質・時間・費用のROI。モデルとハーネスの組み合わせ。</td>
+              <td>環境の一貫性、変更の追跡性、境界違反の検出。</td>
+            </tr>
+            <tr>
+              <td>失敗時の反応</td>
+              <td>落ちたテストと現行との差だけを返し、直し方は返さず、上限回数まで自動で回す。</td>
+              <td>該当ゲートで止まり、FAIL項目の修正と再実行（Advisoryループ）、または致命的エラーはユーザー報告。</td>
+            </tr>
+            <tr>
+              <td>人の役割</td>
+              <td>工程の指示を書く人から、要件と評価を整える人へ移る（直近1週間のAIへの入力で、要件・評価への言及が工程への言及の約3倍）。</td>
+              <td>設計次元の承認、contract pin、provisioning、Git履歴操作、例外を承認記録に残す。</td>
+            </tr>
+            <tr>
+              <td>理想像</td>
+              <td>モデルが進むたびに測り直し、延長線上にないやり方を形にし続ける。</td>
+              <td>どのプロジェクトでも、同じ設計境界と監査可能な基盤を再構築できる。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="lessons">
+      <h2>6. kitへの示唆</h2>
+      <p>
+        記事からkitへ取り込める点と、kitから記事の現場へ渡せる点を、どちらも「そのまま移植せず、前提を確かめて使う」形で整理する。
+      </p>
+
+      <div class="callout warn">
+        <strong>最も大きなリスクは、記事の結論を一般則として読むこと。</strong>
+        「薄いハーネスが勝った」は、正解が現行システムにあるリプレイスの話である。
+        kitが対象とする、要求から仕様と実装を作る通常開発では、ACやレポートの重さが必要な場面が残る。
+        取り込むのは「薄くする」という結論ではなく、「測ってから外す」という方法である。
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>示唆</th>
+              <th>記事の根拠</th>
+              <th>kitでの具体化の方向</th>
+              <th>避けること</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>外部評価を完了判定の一種として持つ</strong></td>
+              <td>内部評価98.8%に対し、外部評価は49.2%。基準が作る側から見えるかどうかが違いだった。</td>
+              <td>applicationのprofileで、基準を実装側へ公開しない受入テスト（隠し入力・別値での最終採点）を、任意のゲートとして定義できるようにする。</td>
+              <td>既存のコードゲートを置き換えること。外部評価の精度（見逃し・誤検出）自体を、対象ごとに確かめないまま信頼すること。</td>
+            </tr>
+            <tr>
+              <td><strong>モデル更新を再評価イベントにする</strong></td>
+              <td>Opus 5.5で費用が約1.4〜2倍になり、数日で切り戻した。部分検証では全体の増え方を読み切れなかった。</td>
+              <td>新モデルを採用する前に「既存workflow」と「最小構成」をセットで代表対象に流し、品質・時間・費用を比べる手順を、<code>agent-kaizen</code> 等の既存の改善経路に載せる。</td>
+              <td>既存workflowだけで新モデルを試して「使えない」と見切ること。代表例だけで全量展開すること。</td>
+            </tr>
+            <tr>
+              <td><strong>工程ごとの費用と時間を測る</strong></td>
+              <td>確認と直しの往復が増え、時間・費用・人の判断待ちが増えた。</td>
+              <td>Step別のgate実行回数、再dispatch回数、所要時間を、tracker / progressから集計できるようにする。外す判断を勘ではなくデータにする。</td>
+              <td>測定を、kit自身の承認フローや統制を弱める理由にすること。</td>
+            </tr>
+            <tr>
+              <td><strong>「足す」と「外す」を非対称にしない</strong></td>
+              <td>足すのは安全に見え、外すには物差しが要る。サンクコストが判断を歪める。</td>
+              <td>「kit 段階的スリム化」で実施した棚卸しを、モデル更新時や定期のイベントとして繰り返す。外す前に、生成差分とselfゲートで影響を確認する。</td>
+              <td>推進当事者だけで棚卸しを完結させること。</td>
+            </tr>
+            <tr>
+              <td><strong>タスクの種類で、仕様・計画の重さを変える</strong></td>
+              <td>リプレイスでは現行システムが正本となり、仕様書がかえって漏れを生んだ。</td>
+              <td>要求分析の分析深度判定（standard / deep / deferred）に、「既存システムをオラクルにできるタスク」という軸を足すか、別profileとして用意する。</td>
+              <td>全タスクで一律に同じ手順を課すこと。逆に、要求から作るタスクで計画を省くこと。</td>
+            </tr>
+            <tr>
+              <td><strong>技術選定の前提を定期的に検証する</strong></td>
+              <td>人が読む前提で選んだ技術が、AI中心の開発では評価が変わった。言語×DBの性能は初期PoCで実測すべきだった。</td>
+              <td><code>tech_contract</code> のpinは維持しつつ、選定理由と実測根拠を記録し、見直しのトリガー（モデル更新、性能劣化）を決める。</td>
+              <td>承認済みの契約を、再検証の手続きなしに書き換えること。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>kitから記事の現場へ渡せるもの</h3>
+      <ul>
+        <li>ハーネスを薄くした後も、<strong>Git不可逆操作・認証情報・生成物の直接編集</strong>を決定論的に拒否するHookとwrapper。自律度を上げるほど、この境界の価値は上がる。</li>
+        <li><strong>ADR・GOTCHAS・例外承認記録</strong>による、判断の記録。記事が「外す判断」をデータに基づいて行うなら、その根拠と結果を残す先になる。</li>
+        <li><strong>manifest + templates からの再生成と監査</strong>。ハーネスを入れ替える際に、どの設定が正本かをぶらさず、差分を検査できる。</li>
+        <li>セッション・campaignの<strong>handoff</strong>。数日にわたり自律稼働する実行で、コンテキスト上限を越えても作業を引き継げる。</li>
+      </ul>
+
+      <h3>想定する運用モデル</h3>
+      <pre>入口
+  kit: 要求正規化 / 受入条件 / 承認境界 / Git・secretの安全境界（維持）
+      ↓
+タスクの種類を判定
+  正解が人の要求      → kit: 既存のworkflow（計画・レポート・ゲート）
+  正解が既存システム  → 薄いハーネス: 目標・制約・完了条件 + 外部評価役
+      ↓
+完了判定
+  共通: 機械判定のコードゲート（exit code）
+  追加: 作る側から見えない外部評価（任意のゲート）
+      ↓
+再利用と見直し
+  モデル更新時: 既存workflow と 最小構成 を同じ対象で測り、費用・時間・品質を比較
+  棚卸し: 外した結果と根拠を DECISIONS / GOTCHAS に残す</pre>
+      <p class="footnote">
+        上記は、記事とkitの設計から導いた案であり、どちらの現場でも実装・検証済みではない。
+      </p>
+    </section>
+
+    <section id="recommendation">
+      <h2>7. 最終評価</h2>
+      <div class="three-col">
+        <article class="panel">
+          <span class="label">評価A</span>
+          <h3>同じ問題意識を持っている</h3>
+          <p>
+            どちらも、AIの自己申告ではなく、スクリプト・ゲート・外部の基準で品質を決める。
+            機械判定を残し、人の判断点を絞り、モデルの交換に備える点も一致する。
+            さらに、両者とも自分のハーネスを引き算する取り組みを実際に行っている。
+          </p>
+        </article>
+        <article class="panel">
+          <span class="label">評価B</span>
+          <h3>異なる位置から問題を解いている</h3>
+          <p>
+            記事は、一つの巨大な移行を最小の費用で終えるために、ハーネスの厚みを実測で調整する。
+            kitは、多数のプロジェクトで同じ統制と再現性を保つために、基盤を生成・監査する。
+            記事は「どれだけ薄くできるか」、kitは「どう再現・統制するか」が主題である。
+          </p>
+        </article>
+        <article class="panel">
+          <span class="label">評価C</span>
+          <h3>最適解は「統制は維持し、手順は測って薄くする」</h3>
+          <p>
+            安全境界・承認・再現性は、自律度が上がるほど価値が増す。一方、工程の手順や確認は、モデルが変われば足枷になる。
+            前者はkitの強みとして維持し、後者は外部評価と実測で要否を決める、という分け方が自然である。
+          </p>
+        </article>
+      </div>
+      <div class="callout">
+        <strong>実務上の推奨。</strong>
+        まず、kitの既存ゲートのうち、機械判定の部分（コードゲート・境界ゲート・Git安全境界）は維持する。
+        次に、モデル更新時に「既存workflow」と「最小構成」を同じ対象で比べる手順を、kitの改善経路に加える。
+        そのうえで、正解を既存システムに置けるタスクに限って、基準を隠す外部評価をゲートとして追加できるようにする。
+        この順序なら、統制の再現性を損なわずに、ハーネスの厚みを測って調整できる。
+      </div>
+    </section>
+
+    <section id="sources">
+      <h2>8. 参照資料と分析範囲</h2>
+      <p>
+        記事は、スライド資料の本文（Markdown化した全41スライド）を通読した。
+        kitは、指定されたローカルリポジトリのREADME、AGENTS.md、docs/QUALITY_GATE.md、
+        workflow-orchestratorのSKILL、各スキルの <code>config.yaml</code>（モデル設定）、
+        「kit 段階的スリム化」の計画書を確認し、テンプレートとスクリプトの規模を計測した。
+        実行環境での動作検証、記事の数値の再計算、kitの全ファイルの監査はこの比較の対象外である。
+        記事はスライド要約であり、DODAI側のワークフローの実装そのものは確認していない。
+      </p>
+      <ul class="source-list">
+        <li>
+          記事（HTML版）:
+          <a href="../agent-articles/html/価格.comのAI駆動による全面刷新の現在地と振り返り.html">価格.comのAI駆動による全面刷新の現在地と振り返り</a>
+        </li>
+        <li>
+          記事（Markdown版）:
+          <a href="../agent-articles/md/価格.comのAI駆動による全面刷新の現在地と振り返り.md">agent-articles/md/価格.comのAI駆動による全面刷新の現在地と振り返り.md</a>
+        </li>
+        <li>
+          記事の原典:
+          <a href="https://speakerdeck.com/tkyowa/kakaku-com-ai-driven-system-renewal-202611">Speaker Deck（tkyowa、2026-11-27公開）</a>
+        </li>
+        <li>
+          kit:
+          <code>/Users/ryuichi.tanaka/workspace/agentic-workflow-foundation-kit/README.md</code>、
+          <code>AGENTS.md</code>、
+          <code>docs/QUALITY_GATE.md</code>、
+          <code>.cursor/skills/workflow-orchestrator/SKILL.md</code>、
+          <code>.cursor/skills/workflow-orchestrator/config.yaml</code>、
+          <code>.cursor/skills/deep-thinking/config.yaml</code>、
+          <code>.cursor/plans/old/kit_段階的スリム化_5990f98b.plan.md</code>
+        </li>
+        <li>
+          kitの規模（計測値、2026-11-28時点）:
+          テンプレート128ファイル・約1.9万行、seed manifest約2,090行、
+          スキル雛形14種、foundation本体のテスト68本。
+          記事のプロンプト行数（約12万行）とは対象が異なるため、規模の優劣の根拠にはしない。
+        </li>
+      </ul>
+      <p class="footnote">
+        このHTMLは比較結果を再利用しやすいよう、結論、設計構造、観点別比較、
+        kitへの示唆、参照資料を一つのファイルにまとめたもの。
+      </p>
+    </section>
+  </main>
+</body>
+</html>
